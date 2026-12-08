@@ -18,13 +18,37 @@
 
   // ---------- THEME MANAGER ----------
   const initTheme = () => {
-    const picker = document.querySelector('.theme-toggle');
+    const picker = document.querySelector('.theme-picker');
+    const trigger = picker.querySelector('.theme-toggle');
+    const panel = picker.querySelector('.theme-panel');
+    const label = trigger.querySelector('.theme-current');
+    const choices = [...panel.querySelectorAll('button')];
     const root = document.documentElement;
-    picker.value = root.dataset.theme + (root.classList.contains('light-theme') ? '-light' : '-dark');
-    picker.addEventListener('change', () => {
-      const [palette, mode] = picker.value.split('-');
+    let palette = root.dataset.theme;
+    let mode = root.classList.contains('light-theme') ? 'light' : 'dark';
+
+    const render = () => {
       root.dataset.theme = palette;
       root.classList.toggle('light-theme', mode === 'light');
+      for (const choice of choices) {
+        const selected = choice.dataset.palette === palette || choice.dataset.mode === mode;
+        choice.setAttribute('aria-pressed', String(selected));
+      }
+      label.textContent = choices.find(choice => choice.dataset.palette === palette).textContent;
+      trigger.setAttribute('aria-label', `Portfolio theme: ${label.textContent}, ${mode} mode`);
+    };
+    const toggle = open => {
+      panel.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+
+    trigger.addEventListener('click', () => toggle(panel.hidden));
+    panel.addEventListener('click', event => {
+      const choice = event.target.closest('button');
+      if (!choice) return;
+      palette = choice.dataset.palette || palette;
+      mode = choice.dataset.mode || mode;
+      render();
       try {
         localStorage.setItem('devfolio-palette', palette);
         localStorage.setItem('devfolio-theme', mode);
@@ -32,6 +56,19 @@
         // The selection stays active for this page.
       }
     });
+    picker.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || panel.hidden) return;
+      event.stopPropagation();
+      toggle(false);
+      trigger.focus({ preventScroll: true });
+    });
+    picker.addEventListener('focusout', event => {
+      if (!picker.contains(event.relatedTarget)) toggle(false);
+    });
+    document.addEventListener('click', event => {
+      if (!panel.hidden && !picker.contains(event.target)) toggle(false);
+    });
+    render();
   };
 
   // ---------- ACTIVE SECTION ----------
@@ -236,7 +273,7 @@
       frame = 0;
       const position = scrollPosition();
       if (position <= 12 || navigationTimer || document.body.classList.contains('menu-open') ||
-          header.querySelector(':focus-visible')) {
+          header.querySelector(':focus-visible, .theme-toggle[aria-expanded="true"]')) {
         show();
         return;
       }
