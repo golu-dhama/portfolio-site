@@ -337,10 +337,12 @@ section:hover .section-header h2::after {
   .menu-toggle { display: block; }
 
   .main-nav {
-    --menu-glass: linear-gradient(145deg, rgb(17 49 42 / 86%), rgb(7 27 24 / 80%));
+    --menu-glass: linear-gradient(150deg, rgb(12 47 39 / 75%), rgb(3 24 20 / 82%));
     --menu-edge: rgb(181 245 219 / 29%);
-    --menu-rim: rgb(232 255 245 / 45%);
-    --menu-reflection: rgb(181 245 219 / 15%);
+    --menu-rim: rgb(232 255 245 / 78%);
+    --menu-rim-shade: rgb(0 15 12 / 78%);
+    --menu-rim-glow: rgb(109 231 193 / 36%);
+    --menu-reflection: rgb(181 245 219 / 25%);
     --menu-caustic: rgb(109 231 193 / 15%);
     --menu-row: rgb(109 231 193 / 14%);
     --menu-shadow: rgb(0 16 12 / 42%);
@@ -357,13 +359,15 @@ section:hover .section-header h2::after {
     gap: 8px;
     padding: 12px;
     border: 1px solid var(--menu-edge);
-    border-radius: 26px;
+    border-radius: 30px;
     background: var(--bg-secondary);
     box-shadow:
-      inset 0 1px var(--menu-rim),
-      inset 0 -7px 12px -9px var(--menu-caustic),
-      inset 0 0 0 1px var(--menu-reflection),
-      0 18px 36px -15px var(--menu-shadow);
+      inset 0 1px 1px var(--menu-rim),
+      inset 1px 0 1px var(--menu-reflection),
+      inset -1px -2px 1px var(--menu-rim-shade),
+      inset 5px 4px 10px -7px var(--menu-rim),
+      inset -6px -7px 12px -8px var(--menu-rim-glow),
+      0 20px 40px -16px var(--menu-shadow);
     visibility: hidden;
     opacity: 0;
     transform: translateY(-6px);
@@ -371,9 +375,11 @@ section:hover .section-header h2::after {
   }
 
   .light-theme .main-nav {
-    --menu-glass: linear-gradient(145deg, rgb(245 255 251 / 82%), rgb(223 248 239 / 74%));
+    --menu-glass: linear-gradient(150deg, rgb(242 255 249 / 77%), rgb(226 251 242 / 72%));
     --menu-edge: rgb(13 110 93 / 34%);
-    --menu-rim: rgb(255 255 255 / 98%);
+    --menu-rim: rgb(255 255 255 / 99%);
+    --menu-rim-shade: rgb(13 110 93 / 36%);
+    --menu-rim-glow: rgb(168 247 221 / 85%);
     --menu-reflection: rgb(255 255 255 / 72%);
     --menu-caustic: rgb(24 130 109 / 23%);
     --menu-row: rgb(13 110 93 / 10%);
@@ -397,11 +403,12 @@ section:hover .section-header h2::after {
     }
     .main-nav {
       background:
-        radial-gradient(ellipse 110% 44% at 12% 0%, var(--menu-reflection), transparent 75%),
-        radial-gradient(ellipse 72% 29% at 100% 100%, var(--menu-caustic), transparent 80%),
+        radial-gradient(ellipse 62% 25% at 6% 0%, var(--menu-reflection), transparent 100%),
+        radial-gradient(ellipse 17% 65% at 0% 41%, var(--menu-caustic), transparent 76%),
+        radial-gradient(ellipse 48% 28% at 100% 100%, var(--menu-rim-glow), transparent 78%),
         var(--menu-glass);
-      -webkit-backdrop-filter: blur(9px) saturate(140%);
-      backdrop-filter: blur(9px) saturate(140%);
+      -webkit-backdrop-filter: blur(5px) saturate(150%);
+      backdrop-filter: blur(5px) saturate(150%);
     }
   }
 
@@ -2099,7 +2106,7 @@ body::before {
   .light-theme .main-header { background: var(--nav-fallback); }
   .main-header::before,
   .main-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .main-nav { background: var(--bg-secondary); }
+  .main-nav { background: var(--bg-secondary); box-shadow: none; }
 }
 @media (forced-colors: active) {
   body::before { display: none; }

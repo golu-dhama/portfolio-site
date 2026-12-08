@@ -283,7 +283,10 @@
       if (event.target.matches(':focus-visible')) show();
     });
     mobile.addEventListener('change', show);
-    window.addEventListener('pageshow', show);
+    window.addEventListener('pageshow', () => {
+      if (window.location.hash && mobile.matches) showForNavigation();
+      else show();
+    });
   };
 
   const initMobileMenu = () => {
