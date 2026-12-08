@@ -106,6 +106,8 @@
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktop = window.matchMedia('(min-width: 901px)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let lensReveal;
     let hoveredLink = null;
     let focusPreview = true;
     let frame = 0;
@@ -128,7 +130,17 @@
       lens.style.width = `${item.width}px`;
       lens.hidden = false;
       if (!nav.classList.contains('nav-lens-ready')) nav.classList.add('nav-lens-ready');
-      nav.dataset.lensTarget = target.hash.slice(1);
+      const nextTarget = target.hash.slice(1);
+      if (nextTarget !== nav.dataset.lensTarget) {
+        lensReveal?.cancel();
+        if (positioned && desktop.matches && !reducedMotion.matches) {
+          lensReveal = lens.animate([{ opacity: 0.32 }, { opacity: 1 }], {
+            duration: 170,
+            easing: 'cubic-bezier(.22, 1, .36, 1)'
+          });
+        }
+        nav.dataset.lensTarget = nextTarget;
+      }
       nav.classList.toggle('nav-lens-preview', target !== current);
       if (!positioned) {
         positioned = true;
@@ -166,6 +178,7 @@
     list.addEventListener('focusout', schedule);
     finePointer.addEventListener('change', returnToCurrent);
     desktop.addEventListener('change', returnToCurrent);
+    reducedMotion.addEventListener('change', () => lensReveal?.cancel());
     window.addEventListener('hashchange', schedule);
     window.addEventListener('resize', schedule, { passive: true });
 
