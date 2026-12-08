@@ -18,29 +18,18 @@
 
   // ---------- THEME MANAGER ----------
   const initTheme = () => {
-    const themeToggle = document.querySelector('.theme-toggle');
-    const storageKey = 'devfolio-theme';
-    let savedTheme;
-    try {
-      savedTheme = localStorage.getItem(storageKey);
-    } catch {
-      // The toggle still works when browser storage is disabled.
-    }
-
-    const setTheme = (isLight) => {
-      document.documentElement.classList.toggle('light-theme', isLight);
-      themeToggle.textContent = isLight ? 'Dark Mode' : 'Light Mode';
-    };
-    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-    setTheme(savedTheme ? savedTheme === 'light' : prefersLight);
-
-    themeToggle.addEventListener('click', () => {
-      const isLight = !document.documentElement.classList.contains('light-theme');
-      setTheme(isLight);
+    const picker = document.querySelector('.theme-toggle');
+    const root = document.documentElement;
+    picker.value = root.dataset.theme + (root.classList.contains('light-theme') ? '-light' : '-dark');
+    picker.addEventListener('change', () => {
+      const [palette, mode] = picker.value.split('-');
+      root.dataset.theme = palette;
+      root.classList.toggle('light-theme', mode === 'light');
       try {
-        localStorage.setItem(storageKey, isLight ? 'light' : 'dark');
+        localStorage.setItem('devfolio-palette', palette);
+        localStorage.setItem('devfolio-theme', mode);
       } catch {
-        // The selection remains active for this page.
+        // The selection stays active for this page.
       }
     });
   };

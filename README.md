@@ -19,7 +19,7 @@ I build responsive websites and interactive interfaces with HTML, CSS, and JavaS
 ## Portfolio features
 
 - Searchable GitHub project collection with source links and live demos where available.
-- Luigi color palette in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
+- Mint and Luigi palettes in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
 - Reduced-motion support, visible keyboard focus, and screen-reader status updates for project search.
 
 ## Tech stack
@@ -46,3 +46,7 @@ Open [localhost:8000](http://localhost:8000/). The site needs no package install
 | [style.css](style.css) | Theme tokens, layout, and interaction styles |
 | [logic.js](logic.js) | Navigation, theme, and project search |
 | [scripts/inline-styles.mjs](scripts/inline-styles.mjs) | Inserts the generated stylesheet into the production HTML |
+
+## Themes
+
+The navbar picker remembers your palette and light or dark mode. Add future palettes alongside the existing choices and preserve stored selections.
