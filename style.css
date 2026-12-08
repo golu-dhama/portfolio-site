@@ -1676,87 +1676,89 @@ body { padding-top: 120px !important; }
 }
 /* AI-assisted development */
 .ai-workflow {
-  --workflow-surface: #10291f;
-  --workflow-edge: #335e50;
-  --workflow-tile: #14372b;
-  --workflow-accent: #6de7c1;
-  --workflow-shine: rgb(46 199 164 / 18%);
+  --workflow-surface: rgb(13 43 33 / 76%);
+  --workflow-edge: rgb(181 245 219 / 26%);
+  --workflow-tile: rgb(5 32 25 / 55%);
+  --workflow-accent: var(--mint-300);
+  --workflow-rim: rgb(232 255 245 / 32%);
+  --workflow-shine: rgb(46 199 164 / 16%);
+  --workflow-shadow: rgb(0 16 12 / 36%);
   width: min(90%, 980px);
   margin: clamp(24px, 4vw, 40px) auto 0;
-  padding: clamp(18px, 4vw, 36px);
+  padding: clamp(20px, 4vw, 40px);
   border: 1px solid var(--workflow-edge);
-  border-radius: var(--radius);
-  background: radial-gradient(ellipse at top right, var(--workflow-shine), transparent 62%), var(--workflow-surface);
+  border-radius: clamp(22px, 4vw, 34px);
+  background:
+    radial-gradient(ellipse 75% 85% at 100% 0%, var(--workflow-shine), transparent 75%),
+    linear-gradient(155deg, var(--workflow-surface), var(--workflow-tile));
+  box-shadow: inset 0 1px var(--workflow-rim), 0 24px 54px -33px var(--workflow-shadow);
   color: var(--text-primary);
 }
 .light-theme .ai-workflow {
-  --workflow-surface: #fff;
-  --workflow-edge: #b5f5db;
-  --workflow-tile: #f3fff9;
-  --workflow-accent: #0d6e5d;
-  --workflow-shine: rgb(20 160 133 / 11%);
+  --workflow-surface: rgb(255 255 255 / 84%);
+  --workflow-edge: rgb(13 110 93 / 24%);
+  --workflow-tile: rgb(181 245 219 / 27%);
+  --workflow-accent: var(--teal-700);
+  --workflow-rim: rgb(255 255 255 / 93%);
+  --workflow-shine: rgb(46 199 164 / 15%);
+  --workflow-shadow: rgb(13 110 93 / 32%);
 }
-.ai-workflow-header {
+.ai-workflow-top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 12px 16px;
-}
-.ai-workflow-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid var(--workflow-edge);
-  border-radius: 13px;
-  background: var(--workflow-tile);
-  color: var(--workflow-accent);
-  font: 700 0.85rem/1 ui-monospace, monospace;
+  align-items: center;
+  gap: clamp(18px, 4vw, 40px);
 }
 .ai-workflow h3 {
-  font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem);
-  line-height: 1.2;
-  margin-bottom: 8px;
+  margin-block: 6px 12px;
+  font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -.04em;
 }
 .ai-workflow p {
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.55;
 }
+.ai-workflow .ai-workflow-name,
 .ai-workflow .ai-workflow-duration {
-  grid-column: 2;
-  justify-self: start;
-  padding: 4px 10px;
-  border: 1px solid var(--workflow-edge);
-  border-radius: 999px;
-  background: var(--workflow-tile);
+  margin-bottom: 8px;
   color: var(--workflow-accent);
-  font-size: 0.8125rem;
   font-weight: 650;
 }
-.ai-workflow-steps {
-  display: grid;
-  gap: 10px;
-  margin-block: 22px;
-}
-.ai-workflow-step {
-  padding: 15px;
+.ai-usage {
+  padding: clamp(16px, 3vw, 26px);
   border: 1px solid var(--workflow-edge);
-  border-radius: 13px;
-  background: var(--workflow-tile);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at top left, var(--workflow-shine), transparent 80%),
+    var(--workflow-tile);
+  box-shadow: inset 0 1px var(--workflow-rim), 0 12px 25px -17px var(--workflow-shadow);
 }
-.ai-workflow h4 {
-  margin-bottom: 6px;
-  font-size: 1rem;
-  line-height: 1.4;
+.ai-usage-label, .ai-usage-date { font-size: .875rem; }
+.ai-usage-label { font-weight: 650; }
+.ai-usage-stats { margin-block: 9px 14px; }
+.ai-usage-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
 }
-.ai-workflow-step p,
-.ai-workflow-example p {
-  font-size: 0.9375rem;
+.ai-usage-stats dd {
+  color: var(--workflow-accent);
+  font-size: clamp(2.65rem, 2rem + 3vw, 4.1rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+.ai-usage-stats dt { margin-top: 5px; }
+.ai-usage-date {
+  padding-top: 11px;
+  border-top: 1px solid var(--workflow-edge);
 }
 .ai-workflow-example {
-  padding-inline-start: 14px;
-  border-inline-start: 2px solid var(--workflow-accent);
+  margin-top: clamp(20px, 4vw, 30px);
+  padding-top: clamp(16px, 3vw, 24px);
+  border-top: 1px solid var(--workflow-edge);
 }
+.ai-workflow-example h4 { margin-bottom: 6px; font-size: 1.05rem; }
+.ai-workflow-example p { max-width: 66ch; }
 .ai-workflow-example a {
   display: inline-flex;
   align-items: center;
@@ -1773,9 +1775,13 @@ body { padding-top: 120px !important; }
   border-radius: 4px;
 }
 @media (min-width: 720px) {
-  .ai-workflow-header { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .ai-workflow .ai-workflow-duration { grid-column: auto; }
-  .ai-workflow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ai-workflow-top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ai-workflow, .ai-usage {
+    background: var(--bg-primary);
+    box-shadow: none;
+  }
 }
 
 .profile-summary {
@@ -1984,46 +1990,6 @@ body { padding-top: 120px !important; }
 }
 .mentor-profile-stats dd { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .mentor-profile-updated { grid-column: auto; }
-
-.ai-workflow-header {
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  text-align: center;
-  gap: 10px;
-}
-.ai-workflow-header h3 { margin: 0; }
-.ai-workflow-header > p { max-width: 50ch; }
-.ai-workflow .ai-workflow-duration { grid-column: auto; justify-self: center; }
-.ai-usage { margin-block: 24px; text-align: center; }
-.ai-usage .ai-usage-label { margin-bottom: 8px; font-size: .875rem; font-weight: 600; }
-.ai-usage-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--workflow-edge);
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--workflow-edge);
-}
-.ai-usage-stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 5px;
-  padding: 12px 6px;
-  background: var(--workflow-tile);
-}
-.ai-usage-stats > div:last-child { grid-column: 1 / -1; }
-.ai-usage-stats dd {
-  font-size: clamp(1.1rem, 2vw, 1.45rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.ai-usage-stats dt { font-size: .875rem; color: var(--text-secondary); }
-@media (min-width: 700px) {
-  .ai-usage-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .ai-usage-stats > div:last-child { grid-column: auto; }
-}
 
 /* Teal / mint palette and liquid-glass navigation */
 :root {
