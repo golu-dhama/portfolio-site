@@ -106,43 +106,17 @@
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktop = window.matchMedia('(min-width: 901px)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let pointerX = null;
+    let hoveredLink = null;
     let focusPreview = true;
     let frame = 0;
     let positioned = false;
-    let center;
-    let renderedWidth;
-    let targetWidth = 0;
-    let lastFrameTime;
-    let destination = 0;
-    let springFrame = 0;
-
-    const animate = time => {
-      springFrame = 0;
-      const elapsed = lastFrameTime === undefined ? 0 : Math.min(time - lastFrameTime, 40);
-      lastFrameTime = time;
-      const progress = 1 - Math.exp(-elapsed / 75);
-      center += (destination - center) * progress;
-      renderedWidth += (targetWidth - renderedWidth) * progress;
-      const settled = Math.abs(destination - center) < .2 && Math.abs(targetWidth - renderedWidth) < .2;
-      if (settled) {
-        center = destination;
-        renderedWidth = targetWidth;
-        lastFrameTime = undefined;
-      }
-      const stretch = Math.min(5, Math.abs(destination - center) / 18);
-      lens.style.setProperty('--lens-center', `${center}px`);
-      lens.style.width = `${renderedWidth + stretch}px`;
-      if (!settled) springFrame = requestAnimationFrame(animate);
-    };
 
     const render = () => {
       frame = 0;
       const focused = focusPreview && links.find(link => link === document.activeElement && link.matches(':focus-visible'));
       const current = links.find(link => link.classList.contains('active')) ||
         links.find(link => link.hash === window.location.hash) || links[0];
-      const target = focused || current;
+      const target = hoveredLink || focused || current;
       const bounds = nav.getBoundingClientRect();
       const item = target.getBoundingClientRect();
       if (!item.width || !item.height) return;
@@ -151,34 +125,11 @@
       const inset = desktop.matches ? 4 : 0;
       lens.style.setProperty('--lens-y', `${item.top - bounds.top + nav.scrollTop - nav.clientTop + inset}px`);
       lens.style.height = `${item.height - inset * 2}px`;
-      const tracksPointer = desktop.matches && !reducedMotion.matches;
-      lens.classList.toggle('nav-lens-spring', tracksPointer);
-      if (tracksPointer) {
-        targetWidth = item.width;
-        const first = links[0].getBoundingClientRect();
-        const last = links.at(-1).getBoundingClientRect();
-        const origin = bounds.left + nav.clientLeft;
-        const pointer = pointerX === null || focused ? item.left + item.width / 2 : pointerX;
-        destination = Math.max(first.left + first.width / 2,
-          Math.min(last.left + last.width / 2, pointer)) - origin;
-        if (center === undefined) {
-          center = destination;
-          renderedWidth = targetWidth;
-          lens.style.setProperty('--lens-center', `${center}px`);
-          lens.style.width = `${renderedWidth}px`;
-        }
-        if (!springFrame) springFrame = requestAnimationFrame(animate);
-      } else {
-        lens.style.width = `${item.width}px`;
-        if (springFrame) cancelAnimationFrame(springFrame);
-        springFrame = 0;
-        center = undefined;
-        lastFrameTime = undefined;
-      }
+      lens.style.width = `${item.width}px`;
       lens.hidden = false;
       if (!nav.classList.contains('nav-lens-ready')) nav.classList.add('nav-lens-ready');
       nav.dataset.lensTarget = target.hash.slice(1);
-      nav.classList.toggle('nav-lens-preview', target !== current || pointerX !== null);
+      nav.classList.toggle('nav-lens-preview', target !== current);
       if (!positioned) {
         positioned = true;
         requestAnimationFrame(() => lens.classList.add('is-positioned'));
@@ -189,22 +140,25 @@
     };
 
     list.addEventListener('pointermove', event => {
-      if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch' || reducedMotion.matches) return;
-      pointerX = event.clientX;
+      if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch') return;
+      const link = event.target.closest('a');
+      if (link === hoveredLink) return;
+      hoveredLink = link;
       schedule();
     }, { passive: true });
     list.addEventListener('focusin', () => {
+      hoveredLink = null;
       focusPreview = true;
       schedule();
     });
     window.addEventListener('scroll', () => {
-      if (pointerX === null && !focusPreview) return;
-      pointerX = null;
+      if (hoveredLink === null && !focusPreview) return;
+      hoveredLink = null;
       focusPreview = false;
       schedule();
     }, { passive: true });
     const returnToCurrent = () => {
-      pointerX = null;
+      hoveredLink = null;
       schedule();
     };
     list.addEventListener('pointerleave', returnToCurrent);
@@ -212,7 +166,6 @@
     list.addEventListener('focusout', schedule);
     finePointer.addEventListener('change', returnToCurrent);
     desktop.addEventListener('change', returnToCurrent);
-    reducedMotion.addEventListener('change', returnToCurrent);
     window.addEventListener('hashchange', schedule);
     window.addEventListener('resize', schedule, { passive: true });
 

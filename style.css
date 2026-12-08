@@ -2227,10 +2227,8 @@ body::before {
 .nav-lens.is-positioned {
   transition: transform 380ms cubic-bezier(.22, 1, .36, 1), width 320ms cubic-bezier(.22, 1, .36, 1), height 240ms ease;
 }
-.nav-lens.nav-lens-spring {
-  transform: translate3d(var(--lens-center, 0px), var(--lens-y, 0px), 0)
-    translateX(-50%);
-  transition: none;
+@media (width > 900px) {
+  .nav-lens.is-positioned { transition: none; }
 }
 :root:not(.light-theme) .nav-lens {
   background:
