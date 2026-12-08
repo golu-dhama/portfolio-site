@@ -19,7 +19,7 @@ I build responsive websites and interactive interfaces with HTML, CSS, and JavaS
 ## Portfolio features
 
 - Searchable GitHub project collection with source links and live demos where available.
-- Mint and Luigi palettes in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
+- Mint, Luigi, and Viola palettes in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
 - Reduced-motion support, visible keyboard focus, and screen-reader status updates for project search.
 
 ## Tech stack
@@ -49,4 +49,4 @@ Open [localhost:8000](http://localhost:8000/). The site needs no package install
 
 ## Themes
 
-The navbar picker remembers your palette and light or dark mode. Add future palettes alongside the existing choices and preserve stored selections.
+The navbar picker remembers your palette and light or dark mode. Add future palettes alongside the existing choices and preserve stored selections. Verify both modes across the full page, with readable text and visible hover, focus, pressed, selected, and disabled states where applicable.
