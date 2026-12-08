@@ -19,7 +19,7 @@ I build responsive websites and interactive interfaces with HTML, CSS, and JavaS
 ## Portfolio features
 
 - Searchable GitHub project collection with source links and live demos where available.
-- Mint, Luigi, and Viola palettes in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
+- Mint, Luigi, Viola, and Sunset palettes in light and dark modes, a sticky glass navbar, and a keyboard-operable mobile sidebar.
 - Reduced-motion support, visible keyboard focus, and screen-reader status updates for project search.
 
 ## Tech stack

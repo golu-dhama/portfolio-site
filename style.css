@@ -335,6 +335,121 @@
   --palette-swatch-end: var(--palette-highlight);
 }
 
+:root[data-theme="sunset"] {
+  --palette-color-1: #1d130d;
+  --palette-color-2: #2b1b12;
+  --palette-color-3: #ea6113;
+  --palette-color-4: #ffe3b3;
+  --palette-color-5: rgba(135, 55, 7, 0.2);
+  --palette-color-6: rgba(135, 55, 7, 0.5);
+  --palette-color-7: rgba(135, 55, 7,0.15);
+  --palette-color-8: rgba(29, 19, 13, 0.6);
+  --palette-color-9: rgba(135, 55, 7,0.6);
+  --palette-color-10: rgba(135, 55, 7,0.4);
+  --palette-color-11: rgb(43 30 16 / 75%);
+  --palette-color-12: rgb(22 14 5 / 82%);
+  --palette-color-13: rgb(255 227 179 / 29%);
+  --palette-color-14: rgb(255 245 232 / 78%);
+  --palette-color-15: rgb(13 8 2 / 78%);
+  --palette-color-16: rgb(251 185 49 / 36%);
+  --palette-color-17: rgb(255 227 179 / 25%);
+  --palette-color-18: rgb(251 185 49 / 15%);
+  --palette-color-19: rgb(251 185 49 / 14%);
+  --palette-color-20: rgb(14 8 2 / 42%);
+  --palette-color-21: rgb(248 238 229 / 72%);
+  --palette-color-22: rgb(135 55 7 / 34%);
+  --palette-color-23: rgb(135 55 7 / 36%);
+  --palette-color-24: rgb(238 206 177 / 85%);
+  --palette-color-25: rgb(118 78 36 / 23%);
+  --palette-color-26: rgb(135 55 7 / 10%);
+  --palette-color-27: rgb(64 41 19 / 32%);
+  --palette-color-28: #873707;
+  --palette-color-29: rgba(135, 55, 7,0.2);
+  --palette-color-30: rgba(135, 55, 7, 0.06);
+  --palette-color-31: rgba(135, 55, 7,0.1);
+  --palette-color-32: rgb(255 227 179 / 24%);
+  --palette-color-33: #fff5e8;
+  --palette-color-34: rgb(135 55 7 / 22%);
+  --palette-color-35: rgb(64 41 19 / 9%);
+  --palette-color-36: rgba(135, 55, 7,0.3);
+  --palette-color-37: rgba(135, 55, 7, 0.3);
+  --palette-color-38: rgba(135, 55, 7,0.5);
+  --palette-color-39: rgba(135, 55, 7, 0.15);
+  --palette-color-40: #432719;
+  --palette-color-41: #634735;
+  --palette-color-42: #745542;
+  --palette-color-43: #f88f22;
+  --palette-color-44: #fbb931;
+  --palette-color-45: rgba(135, 55, 7, 0.08);
+  --palette-color-46: #98501d;
+  --palette-color-47: rgba(135, 55, 7, 0.12);
+  --palette-color-48: rgb(40 28 16 / 76%);
+  --palette-color-49: rgb(255 227 179 / 26%);
+  --palette-color-50: rgb(29 18 8 / 55%);
+  --palette-color-51: rgb(255 245 232 / 32%);
+  --palette-color-52: rgb(234 97 19 / 16%);
+  --palette-color-53: rgb(14 8 2 / 36%);
+  --palette-color-54: rgb(135 55 7 / 24%);
+  --palette-color-55: rgb(255 227 179 / 27%);
+  --palette-color-56: rgb(234 97 19 / 15%);
+  --palette-color-57: rgb(135 55 7 / 32%);
+  --palette-color-58: #2c2117;
+  --palette-color-59: #887361;
+  --palette-color-60: #3a2c20;
+  --palette-color-61: #493829;
+  --palette-color-62: #2d180e;
+  --palette-color-63: #957d67;
+  --palette-color-64: #f4ebe3;
+  --palette-color-65: #e8dacf;
+  --palette-color-66: #513212;
+  --palette-color-67: #442a0e;
+  --palette-color-68: #e6c9ac;
+  --palette-color-69: #cdb097;
+  --palette-color-70: rgb(251 185 49 / 5%);
+  --palette-color-71: rgb(255 227 179 / 19%);
+  --palette-color-72: rgb(251 185 49 / 9%);
+  --palette-color-73: #281d13;
+  --palette-color-74: rgb(27 18 10 / 74%);
+  --palette-color-75: rgb(255 227 179 / 12%);
+  --palette-color-76: rgb(255 227 179 / 30%);
+  --palette-color-77: rgb(255 245 232 / 48%);
+  --palette-color-78: rgb(15 8 2 / 28%);
+  --palette-color-79: rgb(251 185 49 / 11%);
+  --palette-color-80: rgb(234 97 19 / 9%);
+  --palette-color-81: rgb(251 185 49 / 3%);
+  --palette-color-82: #fefbf9;
+  --palette-color-83: rgb(255 245 232 / 76%);
+  --palette-color-84: rgb(135 55 7 / 25%);
+  --palette-color-85: rgb(64 41 19 / 13%);
+  --palette-color-86: #483626;
+  --palette-color-87: #743409;
+  --palette-color-88: rgb(135 55 7 / 9%);
+  --palette-color-89: rgb(234 97 19 / 10%);
+  --palette-color-90: rgb(255 245 232 / 18%);
+  --palette-color-91: rgb(255 227 179 / 7%);
+  --palette-color-92: rgb(251 185 49 / 18%);
+  --palette-color-93: rgb(135 55 7 / 15%);
+  --palette-color-94: rgb(255 227 179 / 15%);
+  --palette-color-95: rgb(255 227 179 / 46%);
+  --palette-color-96: rgb(255 245 232 / 44%);
+  --palette-color-97: rgb(234 97 19 / 18%);
+  --palette-color-98: rgb(135 55 7 / 30%);
+  --palette-color-99: rgb(135 55 7 / 13%);
+  --palette-color-100: rgb(255 245 232 / 24%);
+  --palette-color-101: rgb(249 230 210 / 26%);
+  --palette-color-102: rgb(206 175 139 / 22%);
+  --palette-color-103: rgb(167 104 29 / 9%);
+  --palette-color-104: rgb(206 175 139 / 48%);
+  --palette-color-105: rgb(206 175 139 / 20%);
+  --palette-menu-highlight: rgb(255 244 226 / 77%);
+  --palette-skill-tint: #fff5e7;
+  --palette-footer-tint: #fff0dd;
+  --palette-control-paper: #fff9ef;
+  --palette-dark-heading: linear-gradient(125deg, var(--palette-bright), var(--palette-highlight) 48%, var(--palette-green));
+  --palette-swatch-start: var(--palette-leaf);
+  --palette-swatch-end: var(--palette-highlight);
+}
+
 /* =====================================================
    DevFolio X – Master Stylesheet (FULLY RESPONSIVE)
    ===================================================== */
@@ -2632,7 +2747,7 @@ body::before {
   gap: 5px;
 }
 .theme-group:first-child .theme-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .theme-options button {
   min-height: 44px;
