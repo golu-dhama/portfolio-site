@@ -109,6 +109,8 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lensReveal;
     let hoveredLink = null;
+    let pointerInList = false;
+    let hoverGapTimer = 0;
     let focusPreview = true;
     let frame = 0;
     let positioned = false;
@@ -118,6 +120,12 @@
       const focused = focusPreview && links.find(link => link === document.activeElement && link.matches(':focus-visible'));
       const current = links.find(link => link.classList.contains('active')) ||
         links.find(link => link.hash === window.location.hash) || links[0];
+      if (pointerInList && !hoveredLink && !focused) {
+        lens.hidden = true;
+        nav.removeAttribute('data-lens-target');
+        nav.classList.add('nav-lens-preview');
+        return;
+      }
       const target = hoveredLink || focused || current;
       const bounds = nav.getBoundingClientRect();
       const item = target.getBoundingClientRect();
@@ -151,26 +159,44 @@
       if (!frame) frame = requestAnimationFrame(render);
     };
 
+    const clearHover = () => {
+      window.clearTimeout(hoverGapTimer);
+      hoverGapTimer = 0;
+      hoveredLink = null;
+      pointerInList = false;
+    };
     list.addEventListener('pointermove', event => {
       if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch') return;
+      pointerInList = true;
       const link = event.target.closest('a');
-      if (link === hoveredLink) return;
-      hoveredLink = link;
-      schedule();
+      if (link) {
+        window.clearTimeout(hoverGapTimer);
+        hoverGapTimer = 0;
+        if (link === hoveredLink) return;
+        hoveredLink = link;
+        schedule();
+        return;
+      }
+      if (hoverGapTimer) return;
+      hoverGapTimer = window.setTimeout(() => {
+        hoverGapTimer = 0;
+        hoveredLink = null;
+        schedule();
+      }, 90);
     }, { passive: true });
     list.addEventListener('focusin', () => {
-      hoveredLink = null;
+      clearHover();
       focusPreview = true;
       schedule();
     });
     window.addEventListener('scroll', () => {
-      if (hoveredLink === null && !focusPreview) return;
-      hoveredLink = null;
+      if (!pointerInList && !focusPreview) return;
+      clearHover();
       focusPreview = false;
       schedule();
     }, { passive: true });
     const returnToCurrent = () => {
-      hoveredLink = null;
+      clearHover();
       schedule();
     };
     list.addEventListener('pointerleave', returnToCurrent);
