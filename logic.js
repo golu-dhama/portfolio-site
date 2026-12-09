@@ -134,6 +134,7 @@
     const desktop = window.matchMedia('(min-width: 901px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lensReveal;
+    let previousCenter;
     let hoveredLink = null;
     let pointerInList = false;
     let hoverGapTimer = 0;
@@ -147,6 +148,7 @@
       const current = links.find(link => link.classList.contains('active')) ||
         links.find(link => link.hash === window.location.hash) || links[0];
       if (pointerInList && !hoveredLink && !focused) {
+        lensReveal?.cancel();
         lens.hidden = true;
         nav.removeAttribute('data-lens-target');
         nav.classList.add('nav-lens-preview');
@@ -165,16 +167,27 @@
       lens.hidden = false;
       if (!nav.classList.contains('nav-lens-ready')) nav.classList.add('nav-lens-ready');
       const nextTarget = target.hash.slice(1);
+      const center = item.left + item.width / 2;
       if (nextTarget !== nav.dataset.lensTarget) {
         lensReveal?.cancel();
         if (positioned && desktop.matches && !reducedMotion.matches) {
-          lensReveal = lens.animate([{ opacity: 0.32 }, { opacity: 1 }], {
-            duration: 170,
-            easing: 'cubic-bezier(.22, 1, .36, 1)'
-          });
+          const direction = Math.sign(center - (previousCenter ?? center));
+          // The incoming lens settles inside its link, including when entering from either edge.
+          const offset = -direction * Math.min(10, item.width * .12);
+          lensReveal = lens.animate([
+            {
+              opacity: .72,
+              transform: `translate3d(calc(var(--lens-x) + ${offset}px), var(--lens-y), 0) scaleX(.76)`
+            },
+            {
+              opacity: 1,
+              transform: 'translate3d(var(--lens-x), var(--lens-y), 0) scaleX(1)'
+            }
+          ], { duration: 245, easing: 'cubic-bezier(.22, .75, .25, 1)' });
         }
         nav.dataset.lensTarget = nextTarget;
       }
+      previousCenter = center;
       nav.classList.toggle('nav-lens-preview', target !== current);
       if (!positioned) {
         positioned = true;
@@ -216,8 +229,7 @@
       schedule();
     });
     window.addEventListener('scroll', () => {
-      if (!pointerInList && !focusPreview) return;
-      clearHover();
+      if (!focusPreview) return;
       focusPreview = false;
       schedule();
     }, { passive: true });
