@@ -353,6 +353,10 @@
       }
     });
     menuClose.addEventListener('click', closeMenu);
+    navMenu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && event.relatedTarget !== menuToggle && !navMenu.contains(event.relatedTarget) &&
+          navMenu.classList.contains('show')) setMenu(false);
+    });
     navMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         if (!navMenu.classList.contains('show')) return;
@@ -520,12 +524,16 @@
     };
 
     const resetView = (message = '') => {
+      const activeElement = document.activeElement;
       clearInterval(polling);
       clearTimeout(expiryTimer);
       closePreview();
       check.hidden = open.hidden = download.hidden = reset.hidden = true;
       form.hidden = false;
       setStatus(message);
+      if ([check, open, download, reset, frame].includes(activeElement)) {
+        form.elements.name.focus({ preventScroll: true });
+      }
     };
 
     const clearRequest = (message) => {
@@ -569,12 +577,14 @@
         const request = await response.json();
         if (activeToken !== token) return;
         watchExpiry(request.expiresAt, request.serverTime, activeToken);
+        const focusedCheck = document.activeElement === check;
         form.hidden = true;
         check.hidden = request.approved;
         open.hidden = download.hidden = !request.approved;
         if (request.approved) {
           showApprovalWindow(request.accessStarted, request.expiresAt);
           clearInterval(polling);
+          if (focusedCheck) open.focus({ preventScroll: true });
         } else {
           closePreview();
           setStatus('Request ' + request.id.slice(0, 8) + ' is waiting for approval. Check back in this browser.');
@@ -586,11 +596,12 @@
       }
     };
 
-    const startChecking = () => {
+    const startChecking = (restoreFocus = false) => {
       clearInterval(polling);
       form.hidden = true;
       check.hidden = false;
       reset.hidden = false;
+      if (restoreFocus) check.focus({ preventScroll: true });
       polling = setInterval(checkStatus, 12000);
       checkStatus();
     };
@@ -598,6 +609,9 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (requestButton.disabled) return;
+      const keyboardFocus = form.contains(document.activeElement);
+      const stillInForm = () => keyboardFocus &&
+        (document.activeElement === document.body || form.contains(document.activeElement));
       requestButton.disabled = true;
       setStatus('Sending your CV request…');
       try {
@@ -608,12 +622,15 @@
         token = request.token;
         try { localStorage.setItem(storageKey, token); } catch {}
         form.reset();
-        startChecking();
+        startChecking(stillInForm());
       } catch (error) {
         setStatus(['Enter your name and a valid work email.', 'Too many requests. Try again shortly.'].includes(error.message)
           ? error.message : 'Could not send your request. Please try again.');
       } finally {
         requestButton.disabled = false;
+        if (form.hidden === false && stillInForm() && document.activeElement === document.body) {
+          requestButton.focus({ preventScroll: true });
+        }
       }
     });
     check.addEventListener('click', checkStatus);
