@@ -3292,16 +3292,32 @@ body { padding-top: 120px !important; }
   --ambient-fill: rgb(255 255 255 / 65%);
 }
 ::selection { background: var(--palette-highlight); color: var(--palette-color-62); }
+/* One document-sized backdrop lets adjacent glows overlap across sections. */
 body::before {
+  --canvas-accent: color-mix(in srgb, var(--palette-leaf) 17%, transparent);
+  --canvas-secondary: color-mix(in srgb, var(--palette-green) 13%, transparent);
+  --canvas-highlight: color-mix(in srgb, var(--palette-bright) 10%, transparent);
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: clamp(740px, 100svh, 1000px);
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 42% at 70% 20%, var(--ambient-key), transparent 100%),
-    radial-gradient(ellipse 42% 30% at 15% 42%, var(--ambient-fill), transparent 100%);
+    radial-gradient(ellipse 62% 18% at 92% 5%, var(--canvas-accent), transparent),
+    radial-gradient(ellipse 53% 23% at 1% 27%, var(--canvas-secondary), transparent),
+    radial-gradient(ellipse 53% 24% at 99% 51%, var(--canvas-highlight), transparent),
+    radial-gradient(ellipse 52% 23% at 3% 73%, var(--canvas-accent), transparent),
+    radial-gradient(ellipse 59% 21% at 94% 95%, var(--canvas-secondary), transparent),
+    radial-gradient(ellipse 50% 18% at 3% 7%, var(--ambient-fill), transparent),
+    radial-gradient(ellipse 54% 23% at 95% 29%, var(--ambient-key), transparent);
+}
+.light-theme body::before {
+  --canvas-accent: color-mix(in srgb, var(--palette-leaf) 9%, transparent);
+  --canvas-secondary: color-mix(in srgb, var(--palette-green) 7%, transparent);
+  --canvas-highlight: color-mix(in srgb, var(--palette-bright) 14%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before { display: none; }
 }
 .hero-section,
 .light-theme .hero-section {
@@ -3642,51 +3658,4 @@ body::before {
 :root[data-theme="autumn"] .ai-workflow {
   --workflow-shadow: color-mix(in srgb, var(--palette-foliage-deep) 30%, transparent);
   --workflow-edge: color-mix(in srgb, var(--palette-crimson) 18%, transparent);
-}
-
-
-/* Section backgrounds scroll with the page so the glass surfaces see each palette's colors. */
-main > section:is(#home, #projects, #about, #skills, #contact) {
-  --section-light: var(--palette-leaf);
-  --section-fill: var(--palette-bright);
-  --section-x: 78%;
-  --section-y: 31%;
-  --section-fill-x: 17%;
-  --section-fill-y: 65%;
-  --section-light-strength: 13%;
-  --section-fill-strength: 7%;
-  background:
-    radial-gradient(ellipse 60% 46% at var(--section-x) var(--section-y),
-      color-mix(in srgb, var(--section-light) var(--section-light-strength), transparent), transparent),
-    radial-gradient(ellipse 50% 38% at var(--section-fill-x) var(--section-fill-y),
-      color-mix(in srgb, var(--section-fill) var(--section-fill-strength), transparent), transparent);
-}
-.light-theme main > section:is(#home, #projects, #about, #skills, #contact) {
-  --section-light-strength: 9%;
-  --section-fill-strength: 9%;
-}
-main > section#projects {
-  --section-x: 13%;
-  --section-y: 34%;
-  --section-fill-x: 86%;
-  --section-fill-y: 66%;
-}
-main > section#about {
-  --section-x: 85%;
-  --section-y: 52%;
-  --section-light: var(--palette-green);
-}
-main > section#skills {
-  --section-x: 25%;
-  --section-y: 50%;
-  --section-fill-x: 86%;
-  --section-light: var(--palette-leaf);
-}
-main > section#contact {
-  --section-x: 67%;
-  --section-y: 47%;
-  --section-fill: var(--palette-foliage, var(--palette-bright));
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  main > section:is(#home, #projects, #about, #skills, #contact) { background: none; }
 }
