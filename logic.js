@@ -429,6 +429,95 @@
     filterProjects();
   };
 
+  const initPortfolioSearch = () => {
+    const dialog = document.getElementById('portfolio-search');
+    const trigger = document.getElementById('portfolio-search-open');
+    const input = document.getElementById('portfolio-search-input');
+    const results = document.getElementById('portfolio-search-results');
+    const status = document.getElementById('portfolio-search-status');
+    const sectionLinks = [...document.querySelectorAll('.nav-list a')]
+      .map(link => ({ title: link.textContent.trim(), href: link.hash, type: 'Section' }));
+    const projectLinks = [...document.querySelectorAll('.project-card')]
+      .map(card => ({
+        title: card.querySelector('h3')?.textContent.trim(),
+        href: card.querySelector('a.project-link-demo, a.action-primary')?.href,
+        type: 'Live demo'
+      }))
+      .filter(entry => entry.title && entry.href);
+    const entries = [...sectionLinks, ...new Map(projectLinks.map(entry => [entry.href, entry])).values()];
+    let openFrom;
+    let navigateTo;
+
+    const render = () => {
+      const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const matches = entries.filter(entry => {
+        const haystack = (entry.title + ' ' + entry.href).toLowerCase();
+        return words.every(word => haystack.includes(word));
+      });
+      results.replaceChildren(...matches.map(entry => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const detail = document.createElement('span');
+        link.href = entry.href;
+        link.textContent = entry.title;
+        detail.textContent = entry.type;
+        link.append(detail);
+        item.append(link);
+        return item;
+      }));
+      status.textContent = matches.length ? '' : 'No sections or projects found.';
+    };
+
+    const show = () => {
+      if (document.querySelector('dialog[open]')) return;
+      openFrom = document.activeElement;
+      navigateTo = null;
+      input.value = '';
+      render();
+      dialog.showModal();
+      input.focus();
+    };
+
+    trigger.querySelector('kbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+    trigger.hidden = false;
+    trigger.addEventListener('click', show);
+    input.addEventListener('input', render);
+    results.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const href = link.getAttribute('href');
+      navigateTo = href.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      (navigateTo || openFrom)?.focus({ preventScroll: true });
+    });
+    dialog.addEventListener('keydown', event => {
+      const links = [...results.querySelectorAll('a')];
+      const active = document.activeElement;
+      const index = links.indexOf(active);
+      if (!links.length || (active !== input && index < 0)) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const next = index < 0
+          ? (event.key === 'ArrowDown' ? links[0] : links.at(-1))
+          : (links[index + (event.key === 'ArrowDown' ? 1 : -1)] || input);
+        next.focus();
+      } else if (event.key === 'Enter' && active === input && input.value.trim()) {
+        event.preventDefault();
+        links[0].click();
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) ||
+          event.shiftKey || event.altKey || event.key.toLowerCase() !== 'k' ||
+          (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) ||
+          document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      show();
+    });
+  };
+
   const initPrivateCv = (panel) => {
     const endpoint = panel.dataset.endpoint;
     const form = document.getElementById('private-cv-form');
@@ -673,6 +762,7 @@
     initTypingEffect();
     initProjectDisclosure();
     initProjectSearch();
+    initPortfolioSearch();
     initPrivateCv(document.getElementById('private-cv-access'));
   };
 
