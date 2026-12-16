@@ -2495,31 +2495,50 @@ section:hover .section-header h2::after {
 }
 
 .cv-access {
-  display: grid;
-  justify-items: center;
-  gap: .75rem;
-  width: min(100%, 46rem);
-  margin: 1.25rem auto 0;
+  width: min(100%, 39rem);
+  margin: 1.5rem auto 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--action-border);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--action-surface) 62%, transparent);
+  color: var(--action-text);
+  text-align: center;
 }
 
-.cv-access > p,
+.cv-access-header h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.cv-access-header p,
 .cv-preview-fallback {
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+
+.cv-access-header p {
+  margin: .375rem 0 0;
+}
+
+.cv-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .625rem;
+  margin-block-start: 1rem;
+}
+
+.cv-access-actions .contact-action {
+  min-width: 8rem;
+  min-height: 44px;
+  padding: .625rem .875rem;
   font-size: .9375rem;
 }
 
 .cv-preview {
-  width: 100%;
-}
-
-.cv-preview summary {
-  width: fit-content;
-  margin-inline: auto;
-  cursor: pointer;
-  list-style: none;
-}
-
-.cv-preview summary::-webkit-details-marker {
-  display: none;
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--action-border);
 }
 
 .cv-preview-fallback {

@@ -482,10 +482,15 @@
     const status = document.getElementById('cv-request-status');
     const confirmation = document.getElementById('cv-request-confirmation');
     const preview = document.getElementById('cv-preview');
+    const previewToggle = document.getElementById('cv-preview-toggle');
     const frame = preview.querySelector('iframe');
 
-    preview.addEventListener('toggle', () => {
-      if (preview.open && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+    previewToggle.addEventListener('click', () => {
+      const opening = preview.hidden;
+      preview.hidden = !opening;
+      previewToggle.setAttribute('aria-expanded', String(opening));
+      previewToggle.textContent = opening ? 'Close preview' : 'Open CV';
+      if (opening && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
     });
     trigger.addEventListener('click', () => dialog.showModal());
     dialog.addEventListener('close', () => trigger.focus());
