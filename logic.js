@@ -481,13 +481,14 @@
     const check = document.getElementById('private-cv-check');
     const open = document.getElementById('private-cv-open');
     const download = document.getElementById('private-cv-download');
+    const reset = document.getElementById('private-cv-reset');
     const status = document.getElementById('private-cv-status');
     const preview = document.getElementById('private-cv-preview');
     const frame = preview.querySelector('iframe');
     const storageKey = 'portfolio-private-cv-request';
     let token;
     let polling;
-    let checking = false;
+    let checkingToken;
     let fileUrl;
 
     panel.hidden = false;
@@ -503,22 +504,45 @@
       signal: AbortSignal.timeout(12000)
     });
 
+    const closePreview = () => {
+      preview.hidden = true;
+      frame.removeAttribute('src');
+      open.setAttribute('aria-expanded', 'false');
+      open.textContent = 'Open CV';
+      if (fileUrl) URL.revokeObjectURL(fileUrl);
+      fileUrl = null;
+    };
+
+    const resetView = (message = '') => {
+      clearInterval(polling);
+      closePreview();
+      check.hidden = open.hidden = download.hidden = reset.hidden = true;
+      form.hidden = false;
+      status.textContent = message;
+    };
+
+    const clearRequest = (message) => {
+      try {
+        if (localStorage.getItem(storageKey) === token) localStorage.removeItem(storageKey);
+      } catch {}
+      token = null;
+      resetView(message);
+    };
+
     const checkStatus = async () => {
-      if (!token || checking || document.hidden) return;
-      checking = true;
+      if (!token || checkingToken === token || document.hidden) return;
+      const activeToken = token;
+      checkingToken = activeToken;
       try {
         const response = await call('/request');
+        if (activeToken !== token) return;
         if (response.status === 404) {
-          token = null;
-          try { localStorage.removeItem(storageKey); } catch {}
-          clearInterval(polling);
-          form.hidden = false;
-          check.hidden = true;
-          status.textContent = 'This request expired. You can send a new one.';
+          clearRequest('This request expired. You can send a new one.');
           return;
         }
         if (!response.ok) throw new Error();
         const request = await response.json();
+        if (activeToken !== token) return;
         form.hidden = true;
         check.hidden = request.approved;
         open.hidden = download.hidden = !request.approved;
@@ -526,16 +550,19 @@
           ? 'Access approved. You can now open or download the CV.'
           : 'Request ' + request.id.slice(0, 8) + ' received. Check back here in the same browser.';
         if (request.approved) clearInterval(polling);
+        else closePreview();
       } catch {
-        status.textContent = 'Could not check approval. Please try again.';
+        if (activeToken === token) status.textContent = 'Could not check approval. Please try again.';
       } finally {
-        checking = false;
+        if (checkingToken === activeToken) checkingToken = null;
       }
     };
 
     const startChecking = () => {
+      clearInterval(polling);
       form.hidden = true;
       check.hidden = false;
+      reset.hidden = false;
       polling = setInterval(checkStatus, 12000);
       checkStatus();
     };
@@ -561,20 +588,40 @@
       }
     });
     check.addEventListener('click', checkStatus);
+    reset.addEventListener('click', () => {
+      if (!window.confirm('Forget this browser’s saved CV request and start a new one?')) return;
+      clearRequest('');
+      form.reset();
+      form.elements.name.focus();
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey || event.newValue === token) return;
+      token = event.newValue;
+      resetView();
+      if (token) startChecking();
+    });
+    window.addEventListener('focus', checkStatus);
+    window.addEventListener('pageshow', checkStatus);
+    document.addEventListener('visibilitychange', checkStatus);
 
     const showFile = async (save) => {
       if (!save && !preview.hidden) {
-        preview.hidden = true;
-        frame.removeAttribute('src');
-        open.setAttribute('aria-expanded', 'false');
-        open.textContent = 'Open CV';
+        closePreview();
         return;
       }
+      const activeToken = token;
       open.disabled = download.disabled = true;
       try {
         const response = await call('/request/cv');
+        if (activeToken !== token) return;
+        if (response.status === 404 || response.status === 403) {
+          await checkStatus();
+          return;
+        }
         if (!response.ok || response.headers.get('Content-Type') !== 'application/pdf') throw new Error();
-        const url = URL.createObjectURL(await response.blob());
+        const pdf = await response.blob();
+        if (activeToken !== token) return;
+        const url = URL.createObjectURL(pdf);
         if (save) {
           const link = document.createElement('a');
           link.href = url;
@@ -590,7 +637,7 @@
           open.textContent = 'Close preview';
         }
       } catch {
-        status.textContent = 'Could not open the CV. Your access may have expired.';
+        if (activeToken === token) status.textContent = 'Could not open the CV. Please try again.';
       } finally {
         open.disabled = download.disabled = false;
       }
