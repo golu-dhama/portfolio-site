@@ -2494,6 +2494,51 @@ section:hover .section-header h2::after {
   font-size: .9375rem;
 }
 
+.cv-access {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  width: min(100%, 46rem);
+  margin: 1.25rem auto 0;
+}
+
+.cv-access > p,
+.cv-preview-fallback {
+  font-size: .9375rem;
+}
+
+.cv-preview {
+  width: 100%;
+}
+
+.cv-preview summary {
+  width: fit-content;
+  margin-inline: auto;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cv-preview summary::-webkit-details-marker {
+  display: none;
+}
+
+.cv-preview-fallback {
+  margin-block: .75rem;
+}
+
+.cv-preview-fallback a {
+  text-decoration: underline;
+}
+
+.cv-preview iframe {
+  display: block;
+  width: 100%;
+  height: clamp(20rem, 65vh, 42rem);
+  border: 1px solid var(--action-border);
+  border-radius: .75rem;
+  background: var(--action-surface);
+}
+
 .contact-actions {
   display: flex;
   flex-wrap: wrap;

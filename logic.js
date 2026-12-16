@@ -481,7 +481,12 @@
     const button = form.querySelector('button[type="submit"]');
     const status = document.getElementById('cv-request-status');
     const confirmation = document.getElementById('cv-request-confirmation');
+    const preview = document.getElementById('cv-preview');
+    const frame = preview.querySelector('iframe');
 
+    preview.addEventListener('toggle', () => {
+      if (preview.open && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+    });
     trigger.addEventListener('click', () => dialog.showModal());
     dialog.addEventListener('close', () => trigger.focus());
     form.addEventListener('submit', async (event) => {
@@ -508,7 +513,7 @@
         const title = document.createElement('strong');
         title.textContent = 'CV request sent';
         const details = document.createElement('p');
-        details.textContent = `I’ll review your request. If approved, look for a Google Drive access email at ${request.get('email')}.`;
+        details.textContent = `After I approve ${request.get('email')}, return here to open or download the CV using that Google account.`;
         form.reset();
         status.textContent = '';
         dialog.close();
