@@ -82,19 +82,41 @@
 
     let frame = 0;
     let active;
+    let destination;
+    let settleTimer;
+    const settle = () => {
+      clearTimeout(settleTimer);
+      destination = undefined;
+      schedule();
+    };
+    const waitForScroll = (delay = 220) => {
+      if (!destination) return;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, delay);
+    };
+    const followAnchor = (hash) => {
+      const target = document.getElementById(hash.slice(1));
+      destination = sections.find(({ section }) => section.contains(target));
+      // A native smooth scroll can start after the hash changes.
+      waitForScroll(1500);
+      schedule();
+    };
     const update = () => {
       frame = 0;
       const viewport = window.innerHeight;
       const readingLine = (header.offsetTop + header.offsetHeight + viewport) / 2;
       let next = sections[0];
-      for (const entry of sections) {
-        if (entry.heading.getBoundingClientRect().top > readingLine) break;
+      const activeIndex = sections.indexOf(active);
+      for (const [index, entry] of sections.entries()) {
+        const buffer = activeIndex === -1 ? 0 : index <= activeIndex ? 16 : -16;
+        if (index && entry.heading.getBoundingClientRect().top > readingLine + buffer) break;
         next = entry;
       }
       const last = sections[sections.length - 1];
       const root = document.documentElement;
       if (window.scrollY > 0 && root.scrollHeight - (window.scrollY + viewport) <= 2 &&
         last.heading.getBoundingClientRect().top < viewport) next = last;
+      next = destination || next;
       if (next === active) return;
       active = next;
       for (const { link } of sections) {
@@ -107,7 +129,20 @@
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    window.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link?.hash || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      followAnchor(link.hash);
+    });
+    window.addEventListener('hashchange', () => followAnchor(location.hash));
+    window.addEventListener('scroll', () => {
+      waitForScroll();
+      schedule();
+    }, { passive: true });
+    for (const type of ['wheel', 'touchmove']) {
+      window.addEventListener(type, () => { if (destination) settle(); }, { passive: true });
+    }
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
     if ('ResizeObserver' in window) {
@@ -129,6 +164,7 @@
     lens.setAttribute('aria-hidden', 'true');
     lens.hidden = true;
     nav.prepend(lens);
+    nav.classList.add('nav-lens-ready');
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktop = window.matchMedia('(min-width: 901px)');
@@ -153,7 +189,6 @@
       lens.style.height = `${item.height - inset * 2}px`;
       lens.style.width = `${item.width}px`;
       lens.hidden = false;
-      if (!nav.classList.contains('nav-lens-ready')) nav.classList.add('nav-lens-ready');
       nav.dataset.lensTarget = target.hash.slice(1);
       nav.classList.toggle('nav-lens-preview', target !== current);
       if (!positioned) {
@@ -171,7 +206,7 @@
     list.addEventListener('pointermove', event => {
       if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch') return;
       const link = event.target.closest('a');
-      if (!link || link === hoveredLink) return;
+      if (link === hoveredLink) return;
       hoveredLink = link;
       schedule();
     }, { passive: true });
@@ -181,7 +216,8 @@
       schedule();
     });
     window.addEventListener('scroll', () => {
-      if (!focusPreview) return;
+      if (!focusPreview && !hoveredLink) return;
+      clearHover();
       focusPreview = false;
       schedule();
     }, { passive: true });
@@ -225,12 +261,12 @@
       origin = previous = scrollPosition();
       direction = 0;
     };
-    const settleNavigation = () => {
+    const settleNavigation = (delay = 220) => {
       window.clearTimeout(navigationTimer);
       navigationTimer = window.setTimeout(() => {
         navigationTimer = 0;
         show();
-      }, 180);
+      }, delay);
     };
     const update = () => {
       frame = 0;
@@ -260,7 +296,7 @@
     const showForNavigation = () => {
       if (!mobile.matches) return;
       show();
-      settleNavigation();
+      settleNavigation(1500);
     };
     document.addEventListener('click', event => {
       const link = event.target.closest('a[href^="#"]');
@@ -309,7 +345,9 @@
           navMenu.classList.contains('show')) setMenu(false);
     });
     navMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+            event.metaKey || event.shiftKey || event.altKey) return;
         if (!navMenu.classList.contains('show')) return;
         setMenu(false);
         document.getElementById(link.hash.slice(1))?.focus({ preventScroll: true });
