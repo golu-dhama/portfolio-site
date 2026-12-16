@@ -1625,7 +1625,7 @@ section:hover .section-header h2::after {
     inset: calc(100% + 10px) 0 auto auto;
     width: min(100%, 308px);
     min-width: 0;
-    max-height: calc(100dvh - 132px - env(safe-area-inset-bottom, 0px));
+    max-height: var(--mobile-panel-height);
     overflow-y: auto;
     overscroll-behavior: contain;
     display: flex;
@@ -1703,7 +1703,7 @@ section:hover .section-header h2::after {
     justify-content: center;
     flex: 0 0 auto;
     gap: 7px;
-    min-height: 44px;
+    min-height: 48px;
     padding: 6px 13px;
     border-radius: 999px;
     font: inherit;
@@ -1715,13 +1715,14 @@ section:hover .section-header h2::after {
 
   .nav-list {
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+    flex: none;
   }
 
   .main-nav .nav-list a {
     display: flex;
     align-items: center;
-    min-height: 44px;
+    min-height: 48px;
     padding: 9px 14px;
     border-radius: 12px;
     font-size: 1rem;
@@ -1741,7 +1742,6 @@ section:hover .section-header h2::after {
 
 @media (max-width: 480px) {
   .main-header { padding-inline: 12px; gap: 8px; }
-  .header-actions { gap: 8px; }
 }
 
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
@@ -3520,9 +3520,6 @@ body { padding-top: 120px !important; }
   border-radius: 10px;
   font-size: 24px;
 }
-@media (max-width: 480px) {
-  .header-actions { gap: 6px; }
-}
 @media (max-width: 360px) {
   .main-header { padding-inline: 9px; gap: 6px; }
   .main-header .brand { font-size: 16px; letter-spacing: 0.4px; }
@@ -4015,6 +4012,29 @@ body::before {
 .theme-options button:focus-visible {
   outline: 2px solid var(--action-focus);
   outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .main-header {
+    --mobile-panel-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 96px - env(safe-area-inset-bottom));
+  }
+  .header-actions { gap: 12px; }
+  .main-header .theme-toggle,
+  .menu-toggle.action-control,
+  .theme-options button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+  .main-nav.nav-lens-ready .nav-list a { min-height: 48px; }
+  .theme-panel {
+    max-height: var(--mobile-panel-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .theme-options { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .main-header .theme-toggle { padding-inline: 7px; gap: 5px; }
+  .theme-swatch { display: none; }
 }
 @media (hover: hover) {
   .theme-options button[aria-pressed="false"]:hover { background: var(--action-hover); }
