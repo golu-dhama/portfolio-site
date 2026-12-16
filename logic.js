@@ -474,61 +474,122 @@
     filterProjects();
   };
 
-  const initCvRequest = () => {
-    const dialog = document.getElementById('cv-request-dialog');
-    const trigger = document.getElementById('cv-request-open');
-    const form = document.getElementById('cv-request-form');
-    const button = form.querySelector('button[type="submit"]');
-    const status = document.getElementById('cv-request-status');
-    const confirmation = document.getElementById('cv-request-confirmation');
-    const preview = document.getElementById('cv-preview');
-    const previewToggle = document.getElementById('cv-preview-toggle');
+  const initPrivateCv = (panel) => {
+    const endpoint = panel.dataset.endpoint;
+    const requestButton = document.getElementById('private-cv-request');
+    const check = document.getElementById('private-cv-check');
+    const open = document.getElementById('private-cv-open');
+    const download = document.getElementById('private-cv-download');
+    const status = document.getElementById('private-cv-status');
+    const preview = document.getElementById('private-cv-preview');
     const frame = preview.querySelector('iframe');
+    const storageKey = 'portfolio-private-cv-request';
+    let token;
+    let polling;
+    let checking = false;
+    let fileUrl;
 
-    previewToggle.addEventListener('click', () => {
-      const opening = preview.hidden;
-      preview.hidden = !opening;
-      previewToggle.setAttribute('aria-expanded', String(opening));
-      previewToggle.textContent = opening ? 'Close preview' : 'Open CV';
-      if (opening && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+    panel.hidden = false;
+
+    try { token = localStorage.getItem(storageKey); } catch {}
+
+    const call = (path, method = 'GET') => fetch(endpoint + path, {
+      method,
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      redirect: 'error',
+      signal: AbortSignal.timeout(12000)
     });
-    trigger.addEventListener('click', () => dialog.showModal());
-    dialog.addEventListener('close', () => trigger.focus());
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      if (button.disabled) return;
-      const endpoint = form.dataset.endpoint;
-      if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(endpoint)) {
-        status.textContent = 'CV requests are currently unavailable.';
+
+    const checkStatus = async () => {
+      if (!token || checking || document.hidden) return;
+      checking = true;
+      try {
+        const response = await call('/request');
+        if (response.status === 404) {
+          token = null;
+          try { localStorage.removeItem(storageKey); } catch {}
+          clearInterval(polling);
+          requestButton.hidden = false;
+          check.hidden = true;
+          status.textContent = 'This request expired. You can send a new one.';
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const request = await response.json();
+        requestButton.hidden = true;
+        check.hidden = request.approved;
+        open.hidden = download.hidden = !request.approved;
+        status.textContent = request.approved
+          ? 'Access approved. You can now open or download the CV.'
+          : 'Request ' + request.id.slice(0, 8) + ' received. Check back here in the same browser.';
+        if (request.approved) clearInterval(polling);
+      } catch {
+        status.textContent = 'Could not check approval. Please try again.';
+      } finally {
+        checking = false;
+      }
+    };
+
+    const startChecking = () => {
+      requestButton.hidden = true;
+      check.hidden = false;
+      polling = setInterval(checkStatus, 12000);
+      checkStatus();
+    };
+
+    requestButton.addEventListener('click', async () => {
+      requestButton.disabled = true;
+      try {
+        const response = await call('/request', 'POST');
+        if (!response.ok) throw new Error();
+        const request = await response.json();
+        token = request.token;
+        try { localStorage.setItem(storageKey, token); } catch {}
+        startChecking();
+      } catch {
+        status.textContent = 'Could not send your request. Please try again.';
+      } finally {
+        requestButton.disabled = false;
+      }
+    });
+    check.addEventListener('click', checkStatus);
+
+    const showFile = async (save) => {
+      if (!save && !preview.hidden) {
+        preview.hidden = true;
+        frame.removeAttribute('src');
+        open.setAttribute('aria-expanded', 'false');
+        open.textContent = 'Open CV';
         return;
       }
-
-      button.disabled = true;
-      status.textContent = 'Sending request…';
-      const request = new FormData(form);
+      open.disabled = download.disabled = true;
       try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          body: request,
-          headers: { Accept: 'application/json' },
-          signal: AbortSignal.timeout(15000)
-        });
-        const result = await response.json();
-        if (!response.ok || result.ok !== true) throw new Error('CV request failed');
-        const title = document.createElement('strong');
-        title.textContent = 'CV request sent';
-        const details = document.createElement('p');
-        details.textContent = `After I approve ${request.get('email')}, return here to open or download the CV using that Google account.`;
-        form.reset();
-        status.textContent = '';
-        dialog.close();
-        confirmation.replaceChildren(title, details);
+        const response = await call('/request/cv');
+        if (!response.ok || response.headers.get('Content-Type') !== 'application/pdf') throw new Error();
+        const url = URL.createObjectURL(await response.blob());
+        if (save) {
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Azad-Dhama-CV.pdf';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } else {
+          if (fileUrl) URL.revokeObjectURL(fileUrl);
+          fileUrl = url;
+          frame.src = fileUrl;
+          preview.hidden = false;
+          open.setAttribute('aria-expanded', 'true');
+          open.textContent = 'Close preview';
+        }
       } catch {
-        status.textContent = 'Could not confirm delivery. Please try again.';
+        status.textContent = 'Could not open the CV. Your access may have expired.';
       } finally {
-        button.disabled = false;
+        open.disabled = download.disabled = false;
       }
-    });
+    };
+    open.addEventListener('click', () => showFile(false));
+    download.addEventListener('click', () => showFile(true));
+    if (token) startChecking();
   };
 
   // ---------- MASTER INIT ----------
@@ -542,7 +603,7 @@
     initTypingEffect();
     initProjectDisclosure();
     initProjectSearch();
-    initCvRequest();
+    initPrivateCv(document.getElementById('private-cv-access'));
   };
 
   if (document.readyState === 'loading') {
