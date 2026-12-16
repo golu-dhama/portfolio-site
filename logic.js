@@ -480,6 +480,7 @@
     const form = document.getElementById('cv-request-form');
     const button = form.querySelector('button[type="submit"]');
     const status = document.getElementById('cv-request-status');
+    const confirmation = document.getElementById('cv-request-confirmation');
 
     trigger.addEventListener('click', () => dialog.showModal());
     dialog.addEventListener('close', () => trigger.focus());
@@ -494,16 +495,24 @@
 
       button.disabled = true;
       status.textContent = 'Sending request…';
+      const request = new FormData(form);
       try {
         const response = await fetch(endpoint, {
           method: 'POST',
-          body: new FormData(form),
+          body: request,
           headers: { Accept: 'application/json' },
           signal: AbortSignal.timeout(15000)
         });
-        if (!response.ok) throw new Error('CV request failed');
+        const result = await response.json();
+        if (!response.ok || result.ok !== true) throw new Error('CV request failed');
+        const title = document.createElement('strong');
+        title.textContent = 'CV request sent';
+        const details = document.createElement('p');
+        details.textContent = `I’ll review your request. If approved, look for a Google Drive access email at ${request.get('email')}.`;
         form.reset();
-        status.textContent = 'Request sent. Check your inbox for a response.';
+        status.textContent = '';
+        dialog.close();
+        confirmation.replaceChildren(title, details);
       } catch {
         status.textContent = 'Could not confirm delivery. Please try again.';
       } finally {

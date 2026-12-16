@@ -2477,6 +2477,23 @@ section:hover .section-header h2::after {
   position: absolute;
 }
 
+.cv-request-confirmation:not(:empty) {
+  width: min(100%, 31rem);
+  margin: 1rem auto 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--action-border);
+  border-radius: 1rem;
+  background: var(--action-surface);
+  color: var(--action-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cv-request-confirmation p {
+  margin-block-start: .375rem;
+  font-size: .9375rem;
+}
+
 .contact-actions {
   display: flex;
   flex-wrap: wrap;
