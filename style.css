@@ -1793,9 +1793,8 @@ section:hover .section-header h2::after {
 }
 .hero-text h2 {
   margin-bottom: clamp(16px, 2vw, 20px) !important;
-  letter-spacing: 1px;
-  font-weight: 300;
-  text-transform: uppercase;
+  font-size: clamp(1rem, 3vw, 1.375rem);
+  font-weight: 500;
 }
 .hero-desc {
   margin-bottom: 30px;
@@ -1813,6 +1812,9 @@ section:hover .section-header h2::after {
   justify-content: center;
 }
 .hero-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding: 12px clamp(20px, 5vw, 30px);
   cursor: pointer;
@@ -1822,6 +1824,9 @@ section:hover .section-header h2::after {
   overflow: hidden;
   font-size: clamp(14px, 3.5vw, 16px);
   flex: 0 1 auto;
+}
+.hero-buttons .hero-cv-link {
+  border-radius: 999px;
 }
 .hero-cv-actions {
   display: flex;
@@ -1834,7 +1839,8 @@ section:hover .section-header h2::after {
   min-height: 44px;
 }
 @media (max-width: 480px) {
-  .hero-buttons > a, .hero-cv-actions { width: 100%; }
+  .hero-buttons > a { flex: 1 1 8rem; max-width: 12rem; }
+  .hero-cv-actions { width: 100%; }
   .hero-cv-actions a {
     flex: 1 1 0;
     min-width: 0;
@@ -2380,7 +2386,7 @@ section:hover .section-header h2::after {
 
 /* ---------- CONTACT SECTION ---------- */
 .cv-access {
-  width: min(100%, 39rem);
+  width: min(var(--container-width), 36rem);
   margin: 1.5rem auto 0;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--action-border);
@@ -2388,6 +2394,20 @@ section:hover .section-header h2::after {
   background: color-mix(in srgb, var(--action-surface) 62%, transparent);
   color: var(--action-text);
   text-align: center;
+}
+
+#contact .section-header {
+  margin-block-end: clamp(1.25rem, 4vw, 2rem);
+}
+
+#contact:focus {
+  outline: none;
+}
+
+#contact:focus-visible .section-header h2 {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--action-focus);
 }
 
 .cv-access-actions {
@@ -2450,14 +2470,69 @@ section:hover .section-header h2::after {
 }
 
 .cv-preview {
-  margin-block-start: 1rem;
-  border-block-start: 1px solid var(--action-border);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(67rem, calc(100% - 1.5rem));
+  height: min(52rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: none;
+  padding: clamp(.625rem, 2vw, 1.25rem);
+  border: 1px solid var(--action-border);
+  border-radius: 1.25rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 36%);
+}
+
+.cv-preview[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .625rem;
+}
+
+.cv-preview::backdrop {
+  background: rgb(0 0 0 / 57%);
+}
+
+.cv-preview-header,
+.cv-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+
+.cv-preview-header {
+  justify-content: space-between;
+  text-align: left;
+}
+
+.cv-preview-header h3 {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+.cv-preview-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 1.5rem/1 var(--font-main);
+  cursor: pointer;
+}
+
+.cv-preview-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cv-preview-actions .contact-action {
+  padding-inline: .75rem;
+  font-size: .875rem;
 }
 
 .cv-preview iframe {
   display: block;
   width: 100%;
-  height: clamp(20rem, 65vh, 42rem);
+  height: 100%;
   border: 1px solid var(--action-border);
   border-radius: .75rem;
   background: var(--action-surface);
@@ -3539,9 +3614,6 @@ body::before {
 }
 .nav-lens.is-positioned {
   transition: transform 380ms cubic-bezier(.22, 1, .36, 1), width 320ms cubic-bezier(.22, 1, .36, 1), height 240ms ease;
-}
-@media (width > 900px) {
-  .nav-lens.is-positioned { transition: none; }
 }
 :root:not(.light-theme) .nav-lens {
   background:

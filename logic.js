@@ -132,12 +132,7 @@
 
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktop = window.matchMedia('(min-width: 901px)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let lensReveal;
-    let previousCenter;
     let hoveredLink = null;
-    let pointerInList = false;
-    let hoverGapTimer = 0;
     let focusPreview = true;
     let frame = 0;
     let positioned = false;
@@ -147,13 +142,6 @@
       const focused = focusPreview && links.find(link => link === document.activeElement && link.matches(':focus-visible'));
       const current = links.find(link => link.classList.contains('active')) ||
         links.find(link => link.hash === window.location.hash) || links[0];
-      if (pointerInList && !hoveredLink && !focused) {
-        lensReveal?.cancel();
-        lens.hidden = true;
-        nav.removeAttribute('data-lens-target');
-        nav.classList.add('nav-lens-preview');
-        return;
-      }
       const target = hoveredLink || focused || current;
       const bounds = nav.getBoundingClientRect();
       const item = target.getBoundingClientRect();
@@ -166,28 +154,7 @@
       lens.style.width = `${item.width}px`;
       lens.hidden = false;
       if (!nav.classList.contains('nav-lens-ready')) nav.classList.add('nav-lens-ready');
-      const nextTarget = target.hash.slice(1);
-      const center = item.left + item.width / 2;
-      if (nextTarget !== nav.dataset.lensTarget) {
-        lensReveal?.cancel();
-        if (positioned && desktop.matches && !reducedMotion.matches) {
-          const direction = Math.sign(center - (previousCenter ?? center));
-          // The incoming lens settles inside its link, including when entering from either edge.
-          const offset = -direction * Math.min(10, item.width * .12);
-          lensReveal = lens.animate([
-            {
-              opacity: .72,
-              transform: `translate3d(calc(var(--lens-x) + ${offset}px), var(--lens-y), 0) scaleX(.76)`
-            },
-            {
-              opacity: 1,
-              transform: 'translate3d(var(--lens-x), var(--lens-y), 0) scaleX(1)'
-            }
-          ], { duration: 245, easing: 'cubic-bezier(.22, .75, .25, 1)' });
-        }
-        nav.dataset.lensTarget = nextTarget;
-      }
-      previousCenter = center;
+      nav.dataset.lensTarget = target.hash.slice(1);
       nav.classList.toggle('nav-lens-preview', target !== current);
       if (!positioned) {
         positioned = true;
@@ -199,29 +166,14 @@
     };
 
     const clearHover = () => {
-      window.clearTimeout(hoverGapTimer);
-      hoverGapTimer = 0;
       hoveredLink = null;
-      pointerInList = false;
     };
     list.addEventListener('pointermove', event => {
       if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch') return;
-      pointerInList = true;
       const link = event.target.closest('a');
-      if (link) {
-        window.clearTimeout(hoverGapTimer);
-        hoverGapTimer = 0;
-        if (link === hoveredLink) return;
-        hoveredLink = link;
-        schedule();
-        return;
-      }
-      if (hoverGapTimer) return;
-      hoverGapTimer = window.setTimeout(() => {
-        hoverGapTimer = 0;
-        hoveredLink = null;
-        schedule();
-      }, 90);
+      if (!link || link === hoveredLink) return;
+      hoveredLink = link;
+      schedule();
     }, { passive: true });
     list.addEventListener('focusin', () => {
       clearHover();
@@ -242,7 +194,6 @@
     list.addEventListener('focusout', schedule);
     finePointer.addEventListener('change', returnToCurrent);
     desktop.addEventListener('change', returnToCurrent);
-    reducedMotion.addEventListener('change', () => lensReveal?.cancel());
     window.addEventListener('hashchange', schedule);
     window.addEventListener('resize', schedule, { passive: true });
 
@@ -489,6 +440,8 @@
     const status = document.getElementById('private-cv-status');
     const preview = document.getElementById('private-cv-preview');
     const frame = preview.querySelector('iframe');
+    const previewTab = document.getElementById('private-cv-preview-tab');
+    const previewDownload = document.getElementById('private-cv-preview-download');
     const storageKey = 'portfolio-private-cv-request';
     let token;
     let polling;
@@ -514,24 +467,34 @@
       signal: AbortSignal.timeout(12000)
     });
 
-    const closePreview = () => {
-      preview.hidden = true;
+    const releasePreview = () => {
       frame.removeAttribute('src');
-      open.setAttribute('aria-expanded', 'false');
-      open.textContent = 'Open CV';
+      previewTab.removeAttribute('href');
+      previewDownload.removeAttribute('href');
       if (fileUrl) URL.revokeObjectURL(fileUrl);
       fileUrl = null;
     };
 
+    const closePreview = () => {
+      if (preview.open) preview.close();
+      releasePreview();
+    };
+    preview.addEventListener('close', () => {
+      if (preview.open) return;
+      releasePreview();
+      if (!open.hidden) open.focus({ preventScroll: true });
+    });
+
     const resetView = (message = '') => {
       const activeElement = document.activeElement;
+      const previewFocused = preview.contains(activeElement);
       clearInterval(polling);
       clearTimeout(expiryTimer);
       closePreview();
       check.hidden = open.hidden = download.hidden = reset.hidden = true;
       form.hidden = false;
       setStatus(message);
-      if ([check, open, download, reset, frame].includes(activeElement)) {
+      if (previewFocused || [check, open, download, reset].includes(activeElement)) {
         form.elements.name.focus({ preventScroll: true });
       }
     };
@@ -651,10 +614,7 @@
     document.addEventListener('visibilitychange', checkStatus);
 
     const showFile = async (save) => {
-      if (!save && !preview.hidden) {
-        closePreview();
-        return;
-      }
+      if (!save && preview.open) return;
       const activeToken = token;
       open.disabled = download.disabled = true;
       try {
@@ -684,10 +644,10 @@
         } else {
           if (fileUrl) URL.revokeObjectURL(fileUrl);
           fileUrl = url;
-          frame.src = fileUrl;
-          preview.hidden = false;
-          open.setAttribute('aria-expanded', 'true');
-          open.textContent = 'Close preview';
+          frame.src = fileUrl + '#view=FitH&pagemode=none';
+          previewTab.href = fileUrl;
+          previewDownload.href = fileUrl;
+          preview.showModal();
         }
       } catch {
         if (activeToken === token) setStatus(save
