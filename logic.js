@@ -39,6 +39,7 @@
     };
     const toggle = open => {
       panel.hidden = !open;
+      if (open) panel.scrollTop = 0;
       trigger.setAttribute('aria-expanded', String(open));
     };
 
@@ -436,6 +437,18 @@
   const initProjectDisclosure = () => {
     const disclosure = document.querySelector('.projects-disclosure');
     const summary = disclosure.querySelector('summary');
+    const archiveLink = document.querySelector('.projects-header-actions a');
+
+    const openFromHash = () => {
+      if (location.hash === archiveLink.hash) disclosure.open = true;
+    };
+    archiveLink.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+          event.metaKey || event.shiftKey || event.altKey) return;
+      disclosure.open = true;
+    });
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
 
     summary.addEventListener('click', () => {
       if (!disclosure.open || getComputedStyle(summary).position !== 'sticky') return;
@@ -464,22 +477,26 @@
     const search = document.getElementById('project-search');
     const count = document.getElementById('project-count');
     const clear = document.querySelector('.projects-search-clear');
+    const searchTerms = value => value.toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
     const projects = [...document.querySelectorAll('#project-results .project-card')].map(card => ({
       card,
-      title: card.querySelector('h3').textContent.toLowerCase(),
-      repository: new URL(card.querySelector('.project-link-code').href).pathname.split('/').pop().toLowerCase()
+      terms: searchTerms(card.querySelector('h3').textContent + ' ' +
+        new URL(card.querySelector('.project-link-code').href).pathname.split('/').pop())
     }));
 
     const filterProjects = () => {
-      const query = search.value.trim().toLowerCase();
+      const query = searchTerms(search.value);
+      const hasSearch = search.value.trim() !== '';
       clear.hidden = search.value === '';
       let matches = 0;
-      projects.forEach(({ card, title, repository }) => {
-        card.hidden = !title.includes(query) && !repository.includes(query);
+      projects.forEach(({ card, terms }) => {
+        card.hidden = hasSearch && (!query.length || !query.every(word => terms.some(term => term.includes(word))));
         if (!card.hidden) matches++;
       });
-      count.textContent = matches === 0 ? 'No matching projects' :
+      count.classList.toggle('is-empty', matches === 0);
+      const message = matches === 0 ? 'No matching projects. Try fewer words or clear your search.' :
         `${matches} project${matches === 1 ? '' : 's'}`;
+      if (count.textContent !== message) count.textContent = message;
     };
 
     search.closest('.projects-search').hidden = false;
@@ -496,6 +513,7 @@
     const dialog = document.getElementById('portfolio-search');
     const trigger = document.getElementById('portfolio-search-open');
     const input = document.getElementById('portfolio-search-input');
+    const clear = document.getElementById('portfolio-search-clear');
     const results = document.getElementById('portfolio-search-results');
     const status = document.getElementById('portfolio-search-status');
     const sectionLinks = [...document.querySelectorAll('.nav-list a')]
@@ -507,16 +525,23 @@
         type: 'Live demo'
       }))
       .filter(entry => entry.title && entry.href);
-    const entries = [...sectionLinks, ...new Map(projectLinks.map(entry => [entry.href, entry])).values()];
+    const entries = [...sectionLinks, ...new Map(projectLinks.map(entry => [entry.href, entry])).values()]
+      .map(entry => ({ ...entry, searchTitle: entry.title.toLowerCase(), searchHref: entry.href.toLowerCase() }));
     let openFrom;
     let navigateTo;
 
     const render = () => {
-      const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      const matches = entries.filter(entry => {
-        const haystack = (entry.title + ' ' + entry.href).toLowerCase();
-        return words.every(word => haystack.includes(word));
-      });
+      const query = input.value.toLowerCase().trim();
+      const words = query ? query.split(/\s+/) : [];
+      const rank = (entry) => {
+        if (entry.searchTitle === query) return 0;
+        if (entry.searchTitle.startsWith(query)) return 1;
+        return words.every(word => entry.searchTitle.includes(word)) ? 2 : 3;
+      };
+      const matches = entries.filter(entry => words.every(word =>
+        entry.searchTitle.includes(word) || entry.searchHref.includes(word)));
+      if (query) matches.sort((first, second) => rank(first) - rank(second));
+      results.scrollTop = 0;
       results.replaceChildren(...matches.map(entry => {
         const item = document.createElement('li');
         const link = document.createElement('a');
@@ -528,7 +553,11 @@
         item.append(link);
         return item;
       }));
-      status.textContent = matches.length ? '' : 'No sections or projects found.';
+      clear.hidden = input.value === '';
+      const message = !query ? '' : matches.length
+        ? `${matches.length} result${matches.length === 1 ? '' : 's'}`
+        : 'No matches. Try a shorter search or clear the field to see all results.';
+      if (status.textContent !== message) status.textContent = message;
     };
 
     const show = () => {
@@ -545,6 +574,11 @@
     trigger.hidden = false;
     trigger.addEventListener('click', show);
     input.addEventListener('input', render);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      render();
+    });
     results.addEventListener('click', event => {
       const link = event.target.closest('a');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -605,9 +639,16 @@
 
     try { token = localStorage.getItem(storageKey); } catch {}
 
-    const expiredMessage = 'CV access has expired. Send a new request to open or download it again.';
-    const setStatus = (message) => {
-      if (status.textContent !== message) status.textContent = message;
+    const expiredMessage = 'Send a new request to open or download the CV again.';
+    const setStatus = (title, detail = '') => {
+      if (status.textContent === [title, detail].filter(Boolean).join(' ')) return;
+      if (!title) {
+        status.replaceChildren();
+        return;
+      }
+      const label = document.createElement('strong');
+      label.textContent = title;
+      status.replaceChildren(label, detail ? ' ' + detail : '');
     };
 
     const call = (path, method = 'GET', body) => fetch(endpoint + path, {
@@ -645,7 +686,7 @@
       closePreview();
       check.hidden = open.hidden = download.hidden = reset.hidden = true;
       form.hidden = false;
-      setStatus(message);
+      setStatus(message ? 'CV access expired' : '', message);
       if (previewFocused || [check, open, download, reset].includes(activeElement)) {
         form.elements.name.focus({ preventScroll: true });
       }
@@ -669,12 +710,12 @@
 
     const showApprovalWindow = (accessStarted, expiresAt) => {
       if (!accessStarted || !Number.isFinite(expiresAt)) {
-        setStatus('Access approved. Your 8-hour access window starts when you first open or download the CV.');
+        setStatus('Access approved', 'Your 8-hour access window starts when you first open or download the CV.');
         return;
       }
       const expiryLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
         .format(expiresAt);
-      setStatus('CV access expires ' + expiryLabel + '. After that, send a new request.');
+      setStatus('CV access active', 'Your access expires ' + expiryLabel + '. After that, send a new request.');
     };
 
     const checkStatus = async () => {
@@ -693,6 +734,7 @@
         if (activeToken !== token) return;
         watchExpiry(request.expiresAt, request.serverTime, activeToken);
         const focusedCheck = document.activeElement === check;
+        const focusedFileAction = [open, download].includes(document.activeElement);
         form.hidden = true;
         check.hidden = request.approved;
         open.hidden = download.hidden = !request.approved;
@@ -702,10 +744,11 @@
           if (focusedCheck) open.focus({ preventScroll: true });
         } else {
           closePreview();
-          setStatus('Request ' + request.id.slice(0, 8) + ' is waiting for approval. Check back in this browser.');
+          setStatus('Waiting for approval', 'Check back in this browser. Request ID ' + request.id.slice(0, 8) + '.');
+          if (focusedFileAction) check.focus({ preventScroll: true });
         }
       } catch {
-        if (activeToken === token) setStatus('Could not check approval. Please try again.');
+        if (activeToken === token) setStatus('Could not check approval', 'Use Check approval to try again.');
       } finally {
         if (checkingToken === activeToken) checkingToken = null;
       }
@@ -716,6 +759,7 @@
       form.hidden = true;
       check.hidden = false;
       reset.hidden = false;
+      setStatus('Checking approval…');
       if (restoreFocus) check.focus({ preventScroll: true });
       polling = setInterval(checkStatus, 12000);
       checkStatus();
@@ -739,8 +783,8 @@
         form.reset();
         startChecking(stillInForm());
       } catch (error) {
-        setStatus(['Enter your name and a valid work email.', 'Too many requests. Try again shortly.'].includes(error.message)
-          ? error.message : 'Could not send your request. Please try again.');
+        setStatus('Could not send your request', ['Enter your name and a valid work email.', 'Too many requests. Try again shortly.'].includes(error.message)
+          ? error.message : 'Your details are still here. Try submitting again.');
       } finally {
         requestButton.disabled = false;
         if (form.hidden === false && stillInForm() && document.activeElement === document.body) {
@@ -802,9 +846,7 @@
           preview.showModal();
         }
       } catch {
-        if (activeToken === token) setStatus(save
-          ? 'Could not download the CV. Please try again.'
-          : 'Could not open the CV. Please try again.');
+        if (activeToken === token) setStatus(save ? 'Could not download the CV' : 'Could not open the CV', 'Please try again.');
       } finally {
         open.disabled = download.disabled = false;
       }
