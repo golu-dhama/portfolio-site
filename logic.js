@@ -227,11 +227,8 @@
       if (link === pendingHover) return;
       clearTimeout(hoverTimer);
       pendingHover = link;
-      if (!link) {
-        clearHover();
-        schedule();
-      } else if (link !== hoveredLink) {
-        // Keep quick pointer passes across links from moving the capsule.
+      if (link && link !== hoveredLink) {
+        // Keep the previous preview while crossing gaps within the link row.
         hoverTimer = setTimeout(() => {
           hoveredLink = link;
           schedule();
