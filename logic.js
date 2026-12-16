@@ -488,12 +488,18 @@
     const storageKey = 'portfolio-private-cv-request';
     let token;
     let polling;
+    let expiryTimer;
     let checkingToken;
     let fileUrl;
 
     panel.hidden = false;
 
     try { token = localStorage.getItem(storageKey); } catch {}
+
+    const expiredMessage = 'CV access has expired. Send a new request to open or download it again.';
+    const setStatus = (message) => {
+      if (status.textContent !== message) status.textContent = message;
+    };
 
     const call = (path, method = 'GET', body) => fetch(endpoint + path, {
       method,
@@ -515,10 +521,11 @@
 
     const resetView = (message = '') => {
       clearInterval(polling);
+      clearTimeout(expiryTimer);
       closePreview();
       check.hidden = open.hidden = download.hidden = reset.hidden = true;
       form.hidden = false;
-      status.textContent = message;
+      setStatus(message);
     };
 
     const clearRequest = (message) => {
@@ -529,6 +536,24 @@
       resetView(message);
     };
 
+    const watchExpiry = (expiresAt, serverTime, activeToken) => {
+      clearTimeout(expiryTimer);
+      if (!Number.isFinite(expiresAt)) return;
+      expiryTimer = setTimeout(() => {
+        if (activeToken === token) clearRequest(expiredMessage);
+      }, Math.max(0, expiresAt - (serverTime || Date.now())));
+    };
+
+    const showApprovalWindow = (accessStarted, expiresAt) => {
+      if (!accessStarted || !Number.isFinite(expiresAt)) {
+        setStatus('Access approved. Your 8-hour access window starts when you first open or download the CV.');
+        return;
+      }
+      const expiryLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+        .format(expiresAt);
+      setStatus('CV access expires ' + expiryLabel + '. After that, send a new request.');
+    };
+
     const checkStatus = async () => {
       if (!token || checkingToken === token || document.hidden) return;
       const activeToken = token;
@@ -536,23 +561,26 @@
       try {
         const response = await call('/request');
         if (activeToken !== token) return;
-        if (response.status === 404) {
-          clearRequest('This request expired. You can send a new one.');
+        if (response.status === 404 || response.status === 410) {
+          clearRequest(expiredMessage);
           return;
         }
         if (!response.ok) throw new Error();
         const request = await response.json();
         if (activeToken !== token) return;
+        watchExpiry(request.expiresAt, request.serverTime, activeToken);
         form.hidden = true;
         check.hidden = request.approved;
         open.hidden = download.hidden = !request.approved;
-        status.textContent = request.approved
-          ? 'Access approved. You can now open or download the CV.'
-          : 'Request ' + request.id.slice(0, 8) + ' received. Check back here in the same browser.';
-        if (request.approved) clearInterval(polling);
-        else closePreview();
+        if (request.approved) {
+          showApprovalWindow(request.accessStarted, request.expiresAt);
+          clearInterval(polling);
+        } else {
+          closePreview();
+          setStatus('Request ' + request.id.slice(0, 8) + ' is waiting for approval. Check back in this browser.');
+        }
       } catch {
-        if (activeToken === token) status.textContent = 'Could not check approval. Please try again.';
+        if (activeToken === token) setStatus('Could not check approval. Please try again.');
       } finally {
         if (checkingToken === activeToken) checkingToken = null;
       }
@@ -571,6 +599,7 @@
       event.preventDefault();
       if (requestButton.disabled) return;
       requestButton.disabled = true;
+      setStatus('Sending your CV request…');
       try {
         const details = Object.fromEntries(new FormData(form));
         const response = await call('/request', 'POST', JSON.stringify(details));
@@ -581,8 +610,8 @@
         form.reset();
         startChecking();
       } catch (error) {
-        status.textContent = error.message === 'Enter your name and a valid work email.'
-          ? error.message : 'Could not send your request. Please try again.';
+        setStatus(['Enter your name and a valid work email.', 'Too many requests. Try again shortly.'].includes(error.message)
+          ? error.message : 'Could not send your request. Please try again.');
       } finally {
         requestButton.disabled = false;
       }
@@ -614,13 +643,20 @@
       try {
         const response = await call('/request/cv');
         if (activeToken !== token) return;
-        if (response.status === 404 || response.status === 403) {
+        if (response.status === 404 || response.status === 410) {
+          clearRequest(expiredMessage);
+          return;
+        }
+        if (response.status === 403) {
           await checkStatus();
           return;
         }
         if (!response.ok || response.headers.get('Content-Type') !== 'application/pdf') throw new Error();
         const pdf = await response.blob();
         if (activeToken !== token) return;
+        const expiresAt = Number(response.headers.get('X-CV-Access-Expires')) || NaN;
+        watchExpiry(expiresAt, Number(response.headers.get('X-CV-Server-Time')), activeToken);
+        showApprovalWindow(true, expiresAt);
         const url = URL.createObjectURL(pdf);
         if (save) {
           const link = document.createElement('a');
@@ -637,7 +673,9 @@
           open.textContent = 'Close preview';
         }
       } catch {
-        if (activeToken === token) status.textContent = 'Could not open the CV. Please try again.';
+        if (activeToken === token) setStatus(save
+          ? 'Could not download the CV. Please try again.'
+          : 'Could not open the CV. Please try again.');
       } finally {
         open.disabled = download.disabled = false;
       }
