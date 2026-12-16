@@ -15,3 +15,9 @@
 - Evaluate new patterns at phone and desktop widths in both modes. Check palette contrast, horizontal overflow, and asset cost before publishing.
 
 Use these references to develop original HTML, CSS, and JavaScript that fit the portfolio’s existing palettes and GitHub Pages setup.
+
+## About, Skills, and Contact
+
+- Use the editorial hierarchy from MotionSites and the paired cards from Vengeance UI to place a short introduction beside a concrete debugging example.
+- Use the grid grouping visible in Animmaster Lib and 21st to surface frontend skills first. Keep the original icons and readable labels.
+- Use Skiper UI’s compact controls and React Bits’ restrained interaction patterns as references for focused input styling and a clear CV status area. Keep the form and approval controls in the same location as the request progresses.
