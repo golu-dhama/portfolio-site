@@ -151,6 +151,12 @@
     for (const type of ['wheel', 'touchmove']) {
       window.addEventListener(type, () => { if (destination) settle(); }, { passive: true });
     }
+    const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    window.addEventListener('keydown', event => {
+      if (!destination || event.defaultPrevented || !scrollKeys.has(event.key) ||
+          event.target.closest?.('input, textarea, select, button, [contenteditable], dialog')) return;
+      settle();
+    });
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
     if ('ResizeObserver' in window) {
