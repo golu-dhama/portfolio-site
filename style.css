@@ -1,7 +1,7 @@
 /* Palette values shared by both light and dark modes. */
 :root {
-  --palette-color-1: #071713;
-  --palette-color-2: #0c211b;
+  --palette-color-1: #091713;
+  --palette-color-2: #10241e;
   --palette-color-3: #2ec7a4;
   --palette-color-4: #b5f5db;
   --palette-color-5: rgba(13, 110, 93, 0.2);
@@ -32,7 +32,7 @@
   --palette-color-30: rgba(13, 110, 93, 0.06);
   --palette-color-31: rgba(13, 110, 93,0.1);
   --palette-color-32: rgb(181 245 219 / 24%);
-  --palette-color-33: #e8fff5;
+  --palette-color-33: #f1fcf6;
   --palette-color-34: rgb(13 110 93 / 22%);
   --palette-color-35: rgb(13 70 53 / 9%);
   --palette-color-36: rgba(13, 110, 93,0.3);
@@ -40,10 +40,10 @@
   --palette-color-38: rgba(13, 110, 93,0.5);
   --palette-color-39: rgba(13, 110, 93, 0.15);
   --palette-color-40: #123d32;
-  --palette-color-41: #335e50;
+  --palette-color-41: #36594e;
   --palette-color-42: #496e60;
   --palette-color-43: #14a085;
-  --palette-color-44: #6de7c1;
+  --palette-color-44: #82dfbd;
   --palette-color-45: rgba(13, 110, 93, 0.08);
   --palette-color-46: #137b65;
   --palette-color-47: rgba(13, 110, 93, 0.12);
@@ -62,7 +62,7 @@
   --palette-color-60: #1c3e32;
   --palette-color-61: #254d3d;
   --palette-color-62: #06281d;
-  --palette-color-63: #609c88;
+  --palette-color-63: #527e70;
   --palette-color-64: #e0f7ec;
   --palette-color-65: #ccebdc;
   --palette-color-66: #095a4c;
@@ -82,13 +82,13 @@
   --palette-color-80: rgb(46 199 164 / 9%);
   --palette-color-81: rgb(109 231 193 / 3%);
   --palette-color-82: #f8fffb;
-  --palette-color-83: rgb(232 255 245 / 76%);
+  --palette-color-83: rgb(244 253 248 / 85%);
   --palette-color-84: rgb(13 110 93 / 25%);
   --palette-color-85: rgb(13 70 53 / 13%);
   --palette-color-86: #214d3e;
   --palette-color-87: #085847;
   --palette-color-88: rgb(13 110 93 / 9%);
-  --palette-color-89: rgb(46 199 164 / 10%);
+  --palette-color-89: rgb(46 199 164 / 5%);
   --palette-color-90: rgb(232 255 245 / 18%);
   --palette-color-91: rgb(181 245 219 / 7%);
   --palette-color-92: rgb(109 231 193 / 18%);
@@ -100,9 +100,9 @@
   --palette-color-98: rgb(13 110 93 / 30%);
   --palette-color-99: rgb(13 110 93 / 13%);
   --palette-color-100: rgb(232 255 245 / 24%);
-  --palette-color-101: rgb(204 255 244 / 26%);
-  --palette-color-102: rgb(129 216 208 / 22%);
-  --palette-color-103: rgb(10 186 181 / 9%);
+  --palette-color-101: rgb(211 252 231 / 25%);
+  --palette-color-102: rgb(133 220 185 / 22%);
+  --palette-color-103: rgb(55 164 122 / 10%);
   --palette-color-104: rgb(129 216 208 / 48%);
   --palette-color-105: rgb(129 216 208 / 20%);
   --palette-dark-heading: linear-gradient(135deg, var(--palette-leaf), var(--palette-bright));
@@ -3720,6 +3720,11 @@ body::before {
   --canvas-accent: color-mix(in srgb, var(--palette-leaf) 9%, transparent);
   --canvas-secondary: color-mix(in srgb, var(--palette-green) 7%, transparent);
   --canvas-highlight: color-mix(in srgb, var(--palette-bright) 14%, transparent);
+}
+:root[data-theme="mint"].light-theme body::before {
+  --canvas-accent: color-mix(in srgb, var(--palette-leaf) 6%, transparent);
+  --canvas-secondary: color-mix(in srgb, var(--palette-green) 5%, transparent);
+  --canvas-highlight: color-mix(in srgb, var(--palette-bright) 9%, transparent);
 }
 @media (prefers-reduced-transparency: reduce) {
   body::before { display: none; }
