@@ -476,6 +476,7 @@
 
   const initPrivateCv = (panel) => {
     const endpoint = panel.dataset.endpoint;
+    const form = document.getElementById('private-cv-form');
     const requestButton = document.getElementById('private-cv-request');
     const check = document.getElementById('private-cv-check');
     const open = document.getElementById('private-cv-open');
@@ -493,9 +494,11 @@
 
     try { token = localStorage.getItem(storageKey); } catch {}
 
-    const call = (path, method = 'GET') => fetch(endpoint + path, {
+    const call = (path, method = 'GET', body) => fetch(endpoint + path, {
       method,
-      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      headers: body ? { 'Content-Type': 'application/json' } :
+        token ? { Authorization: 'Bearer ' + token } : {},
+      body,
       redirect: 'error',
       signal: AbortSignal.timeout(12000)
     });
@@ -509,14 +512,14 @@
           token = null;
           try { localStorage.removeItem(storageKey); } catch {}
           clearInterval(polling);
-          requestButton.hidden = false;
+          form.hidden = false;
           check.hidden = true;
           status.textContent = 'This request expired. You can send a new one.';
           return;
         }
         if (!response.ok) throw new Error();
         const request = await response.json();
-        requestButton.hidden = true;
+        form.hidden = true;
         check.hidden = request.approved;
         open.hidden = download.hidden = !request.approved;
         status.textContent = request.approved
@@ -531,23 +534,28 @@
     };
 
     const startChecking = () => {
-      requestButton.hidden = true;
+      form.hidden = true;
       check.hidden = false;
       polling = setInterval(checkStatus, 12000);
       checkStatus();
     };
 
-    requestButton.addEventListener('click', async () => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (requestButton.disabled) return;
       requestButton.disabled = true;
       try {
-        const response = await call('/request', 'POST');
-        if (!response.ok) throw new Error();
+        const details = Object.fromEntries(new FormData(form));
+        const response = await call('/request', 'POST', JSON.stringify(details));
         const request = await response.json();
+        if (!response.ok) throw new Error(request.error);
         token = request.token;
         try { localStorage.setItem(storageKey, token); } catch {}
+        form.reset();
         startChecking();
-      } catch {
-        status.textContent = 'Could not send your request. Please try again.';
+      } catch (error) {
+        status.textContent = error.message === 'Enter your name and a valid work email.'
+          ? error.message : 'Could not send your request. Please try again.';
       } finally {
         requestButton.disabled = false;
       }

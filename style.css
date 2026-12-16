@@ -2411,8 +2411,39 @@ section:hover .section-header h2::after {
 }
 
 .cv-access[hidden],
+.cv-access form[hidden],
 .cv-access .contact-action[hidden] {
   display: none;
+}
+
+#private-cv-form {
+  display: grid;
+  gap: .75rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  text-align: left;
+}
+
+#private-cv-form label {
+  display: block;
+  margin-bottom: .25rem;
+  font-weight: 600;
+}
+
+#private-cv-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: .625rem .875rem;
+  border: 1px solid var(--action-border);
+  border-radius: .75rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+#private-cv-form input:focus-visible {
+  outline: 2px solid var(--action-focus);
+  outline-offset: 2px;
 }
 
 .cv-preview {
