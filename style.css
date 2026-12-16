@@ -2379,6 +2379,56 @@ section:hover .section-header h2::after {
 }
 
 /* ---------- CONTACT SECTION ---------- */
+.cv-request-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid var(--action-focus);
+  border-radius: 1.25rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.cv-request-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.cv-request-close {
+  margin-inline-start: auto;
+  display: flex;
+}
+
+#cv-request-form {
+  display: grid;
+  gap: .75rem;
+  margin-block-start: 1rem;
+}
+
+#cv-request-email {
+  min-width: 0;
+  min-height: 44px;
+  padding: .625rem .875rem;
+  border: 1px solid var(--action-focus);
+  border-radius: .625rem;
+  background: var(--bg-primary);
+  color: inherit;
+  font: inherit;
+}
+
+#cv-request-email:focus-visible {
+  outline: 2px solid var(--action-focus);
+  outline-offset: 2px;
+}
+
+#cv-request-form button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+#cv-request-status:empty {
+  margin: 0;
+  height: 0;
+}
+
 .contact-actions {
   display: flex;
   flex-wrap: wrap;

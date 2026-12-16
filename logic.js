@@ -474,6 +474,44 @@
     filterProjects();
   };
 
+  const initCvRequest = () => {
+    const dialog = document.getElementById('cv-request-dialog');
+    const trigger = document.getElementById('cv-request-open');
+    const form = document.getElementById('cv-request-form');
+    const button = form.querySelector('button[type="submit"]');
+    const status = document.getElementById('cv-request-status');
+
+    trigger.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('close', () => trigger.focus());
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const endpoint = form.dataset.endpoint;
+      if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(endpoint)) {
+        status.textContent = 'CV requests are currently unavailable.';
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = 'Sending request…';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!response.ok) throw new Error('CV request failed');
+        form.reset();
+        status.textContent = 'Request sent. Check your inbox for a response.';
+      } catch {
+        status.textContent = 'Could not confirm delivery. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  };
+
   // ---------- MASTER INIT ----------
   const init = () => {
     initTheme();
@@ -485,6 +523,7 @@
     initTypingEffect();
     initProjectDisclosure();
     initProjectSearch();
+    initCvRequest();
   };
 
   if (document.readyState === 'loading') {
