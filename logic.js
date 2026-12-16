@@ -84,9 +84,11 @@
     let active;
     let destination;
     let settleTimer;
+    let navigationMoved = false;
     const settle = () => {
       clearTimeout(settleTimer);
       destination = undefined;
+      navigationMoved = false;
       schedule();
     };
     const waitForScroll = (delay = 220) => {
@@ -96,7 +98,9 @@
     };
     const followAnchor = (hash) => {
       const target = document.getElementById(hash.slice(1));
-      destination = sections.find(({ section }) => section.contains(target));
+      const next = sections.find(({ section }) => section.contains(target));
+      if (next !== destination) navigationMoved = false;
+      destination = next;
       // A native smooth scroll can start after the hash changes.
       waitForScroll(1500);
       schedule();
@@ -137,9 +141,13 @@
     });
     window.addEventListener('hashchange', () => followAnchor(location.hash));
     window.addEventListener('scroll', () => {
+      navigationMoved = Boolean(destination);
       waitForScroll();
       schedule();
     }, { passive: true });
+    document.addEventListener('scrollend', () => {
+      if (navigationMoved) settle();
+    });
     for (const type of ['wheel', 'touchmove']) {
       window.addEventListener(type, () => { if (destination) settle(); }, { passive: true });
     }
@@ -169,6 +177,8 @@
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktop = window.matchMedia('(min-width: 901px)');
     let hoveredLink = null;
+    let pendingHover = null;
+    let hoverTimer;
     let focusPreview = true;
     let frame = 0;
     let positioned = false;
@@ -178,7 +188,7 @@
       const focused = focusPreview && links.find(link => link === document.activeElement && link.matches(':focus-visible'));
       const current = links.find(link => link.classList.contains('active')) ||
         links.find(link => link.hash === window.location.hash) || links[0];
-      const target = hoveredLink || focused || current;
+      const target = focused || hoveredLink || current;
       const bounds = nav.getBoundingClientRect();
       const item = target.getBoundingClientRect();
       if (!item.width || !item.height) return;
@@ -201,14 +211,26 @@
     };
 
     const clearHover = () => {
+      clearTimeout(hoverTimer);
+      pendingHover = null;
       hoveredLink = null;
     };
     list.addEventListener('pointermove', event => {
       if (!desktop.matches || !finePointer.matches || event.pointerType === 'touch') return;
       const link = event.target.closest('a');
-      if (link === hoveredLink) return;
-      hoveredLink = link;
-      schedule();
+      if (link === pendingHover) return;
+      clearTimeout(hoverTimer);
+      pendingHover = link;
+      if (!link) {
+        clearHover();
+        schedule();
+      } else if (link !== hoveredLink) {
+        // Keep quick pointer passes across links from moving the capsule.
+        hoverTimer = setTimeout(() => {
+          hoveredLink = link;
+          schedule();
+        }, 75);
+      }
     }, { passive: true });
     list.addEventListener('focusin', () => {
       clearHover();
@@ -216,7 +238,7 @@
       schedule();
     });
     window.addEventListener('scroll', () => {
-      if (!focusPreview && !hoveredLink) return;
+      if (!focusPreview && !hoveredLink && !pendingHover) return;
       clearHover();
       focusPreview = false;
       schedule();
