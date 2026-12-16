@@ -2417,11 +2417,14 @@ section:hover .section-header h2::after {
 }
 
 #private-cv-form {
-  display: grid;
   gap: .75rem;
   max-width: 26rem;
   margin-inline: auto;
   text-align: left;
+}
+
+#private-cv-form:not([hidden]) {
+  display: grid;
 }
 
 #private-cv-form label {
