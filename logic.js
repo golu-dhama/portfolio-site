@@ -19,6 +19,7 @@
     const render = () => {
       root.dataset.theme = palette;
       root.classList.toggle('light-theme', mode === 'light');
+      root.classList.toggle('dark', mode === 'dark');
       for (const choice of choices) {
         const selected = choice.dataset.palette === palette || choice.dataset.mode === mode;
         choice.setAttribute('aria-pressed', String(selected));
