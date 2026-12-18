@@ -3493,7 +3493,18 @@ body { padding-top: 120px !important; }
   border-top: 1px solid var(--workflow-edge);
 }
 .ai-workflow-example h4 { margin-bottom: 6px; font-size: 1.05rem; }
-.ai-workflow-example p { max-width: 66ch; }
+.debugging-steps {
+  display: grid;
+  gap: .75rem;
+  max-width: 66ch;
+  margin-block: .75rem .5rem;
+}
+.debugging-steps dt { font-weight: 650; }
+.debugging-steps dd {
+  margin: .125rem 0 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
 .ai-workflow-example a {
   display: inline-flex;
   align-items: center;
