@@ -699,7 +699,7 @@
           if (focusedCheck) open.focus({ preventScroll: true });
         } else {
           closePreview();
-          setStatus('Waiting for approval', 'Check back in this browser. Request ID ' + request.id.slice(0, 8) + '.');
+          setStatus('Waiting for approval', 'This page checks automatically while open. You can also return in this browser. Request ID ' + request.id.slice(0, 8) + '.');
           if (focusedFileAction) check.focus({ preventScroll: true });
         }
       } catch {
@@ -747,7 +747,11 @@
         }
       }
     });
-    check.addEventListener('click', checkStatus);
+    check.addEventListener('click', () => {
+      if (!token || check.hidden) return;
+      setStatus('Checking approval…');
+      checkStatus();
+    });
     reset.addEventListener('click', () => {
       if (!window.confirm('Forget this browser’s saved CV request and start a new one?')) return;
       clearRequest('');
