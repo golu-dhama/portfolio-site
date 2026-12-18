@@ -715,7 +715,7 @@
   --palette-color-30: rgba(24, 84, 123, 0.06);
   --palette-color-31: rgba(24, 84, 123,0.1);
   --palette-color-32: rgb(212 240 255 / 24%);
-  --palette-color-33: #f1faff;
+  --palette-color-33: #f5fbff;
   --palette-color-34: rgb(24 84 123 / 22%);
   --palette-color-35: rgb(19 44 64 / 9%);
   --palette-color-36: rgba(24, 84, 123,0.3);
@@ -723,7 +723,7 @@
   --palette-color-38: rgba(24, 84, 123,0.5);
   --palette-color-39: rgba(24, 84, 123, 0.15);
   --palette-color-40: #16354b;
-  --palette-color-41: #3a586c;
+  --palette-color-41: #345368;
   --palette-color-42: #4d6577;
   --palette-color-43: #58b0e6;
   --palette-color-44: #8ed4f7;
@@ -741,11 +741,11 @@
   --palette-color-56: rgb(88 176 230 / 15%);
   --palette-color-57: rgb(24 84 123 / 32%);
   --palette-color-58: #17232c;
-  --palette-color-59: #617888;
+  --palette-color-59: #829aaa;
   --palette-color-60: #202f3a;
   --palette-color-61: #293c49;
   --palette-color-62: #112d42;
-  --palette-color-63: #678195;
+  --palette-color-63: #507286;
   --palette-color-64: #e3edf4;
   --palette-color-65: #cfdee8;
   --palette-color-66: #123451;
@@ -765,13 +765,13 @@
   --palette-color-80: rgb(88 176 230 / 9%);
   --palette-color-81: rgb(142 212 247 / 3%);
   --palette-color-82: #f9fcfe;
-  --palette-color-83: rgb(241 250 255 / 76%);
+  --palette-color-83: rgb(245 251 255 / 86%);
   --palette-color-84: rgb(24 84 123 / 25%);
   --palette-color-85: rgb(19 44 64 / 13%);
   --palette-color-86: #263a48;
   --palette-color-87: #164565;
   --palette-color-88: rgb(24 84 123 / 9%);
-  --palette-color-89: rgb(88 176 230 / 10%);
+  --palette-color-89: rgb(88 176 230 / 7%);
   --palette-color-90: rgb(241 250 255 / 18%);
   --palette-color-91: rgb(212 240 255 / 7%);
   --palette-color-92: rgb(142 212 247 / 18%);
@@ -834,7 +834,7 @@
   --palette-color-30: rgba(31, 77, 31, 0.06);
   --palette-color-31: rgba(31, 77, 31,0.1);
   --palette-color-32: rgb(244 162 97 / 24%);
-  --palette-color-33: #fff8e8;
+  --palette-color-33: #fffaee;
   --palette-color-34: rgb(31 77 31 / 22%);
   --palette-color-35: rgb(45 64 19 / 9%);
   --palette-color-36: rgba(31, 77, 31,0.3);
@@ -842,10 +842,10 @@
   --palette-color-38: rgba(31, 77, 31,0.5);
   --palette-color-39: rgba(31, 77, 31, 0.15);
   --palette-color-40: #263717;
-  --palette-color-41: #485633;
+  --palette-color-41: #414f2f;
   --palette-color-42: #57633f;
   --palette-color-43: #f57c00;
-  --palette-color-44: #f7d117;
+  --palette-color-44: #f5ce51;
   --palette-color-45: rgba(31, 77, 31, 0.08);
   --palette-color-46: #386021;
   --palette-color-47: rgba(31, 77, 31, 0.12);
@@ -860,11 +860,11 @@
   --palette-color-56: rgb(245 124 0 / 15%);
   --palette-color-57: rgb(31 77 31 / 32%);
   --palette-color-58: #232c17;
-  --palette-color-59: #798861;
+  --palette-color-59: #8d9b70;
   --palette-color-60: #2f3a20;
   --palette-color-61: #3c4929;
   --palette-color-62: #222507;
-  --palette-color-63: #829567;
+  --palette-color-63: #617448;
   --palette-color-64: #eef4e3;
   --palette-color-65: #dfe8cf;
   --palette-color-66: #335112;
@@ -884,13 +884,13 @@
   --palette-color-80: rgb(245 124 0 / 9%);
   --palette-color-81: rgb(247 209 23 / 3%);
   --palette-color-82: #fcfef9;
-  --palette-color-83: rgb(255 248 232 / 76%);
+  --palette-color-83: rgb(255 250 238 / 85%);
   --palette-color-84: rgb(31 77 31 / 25%);
   --palette-color-85: rgb(45 64 19 / 13%);
   --palette-color-86: #3a4826;
   --palette-color-87: #27481a;
   --palette-color-88: rgb(31 77 31 / 9%);
-  --palette-color-89: rgb(245 124 0 / 10%);
+  --palette-color-89: rgb(245 124 0 / 7%);
   --palette-color-90: rgb(255 248 232 / 18%);
   --palette-color-91: rgb(244 162 97 / 7%);
   --palette-color-92: rgb(247 209 23 / 18%);
@@ -911,7 +911,7 @@
   --palette-skill-tint: #f9f7e9;
   --palette-footer-tint: #f5f2df;
   --palette-control-paper: #fff8e8;
-  --palette-dark-heading: linear-gradient(125deg, var(--palette-highlight), var(--palette-bright) 58%, var(--palette-leaf));
+  --palette-dark-heading: linear-gradient(125deg, #ffe586, var(--palette-highlight) 50%, var(--palette-bright));
   --palette-swatch-start: var(--palette-leaf);
   --palette-crimson: #e30a17;
   --palette-rose: #f4a261;
@@ -953,7 +953,7 @@
   --palette-color-30: rgba(107, 0, 19, 0.06);
   --palette-color-31: rgba(107, 0, 19,0.1);
   --palette-color-32: rgb(215 231 184 / 24%);
-  --palette-color-33: #fff6f5;
+  --palette-color-33: #fff8f6;
   --palette-color-34: rgb(107 0 19 / 22%);
   --palette-color-35: rgb(64 19 26 / 9%);
   --palette-color-36: rgba(107, 0, 19,0.3);
@@ -961,10 +961,10 @@
   --palette-color-38: rgba(107, 0, 19,0.5);
   --palette-color-39: rgba(107, 0, 19, 0.15);
   --palette-color-40: #401e25;
-  --palette-color-41: #65404a;
+  --palette-color-41: #603842;
   --palette-color-42: #74515b;
   --palette-color-43: #e1223b;
-  --palette-color-44: #a7c957;
+  --palette-color-44: #b5cb79;
   --palette-color-45: rgba(107, 0, 19, 0.08);
   --palette-color-46: #881529;
   --palette-color-47: rgba(107, 0, 19, 0.12);
@@ -979,11 +979,11 @@
   --palette-color-56: rgb(225 34 59 / 15%);
   --palette-color-57: rgb(107 0 19 / 32%);
   --palette-color-58: #2c171a;
-  --palette-color-59: #886167;
+  --palette-color-59: #a57b83;
   --palette-color-60: #3a2024;
   --palette-color-61: #49292f;
   --palette-color-62: #26151a;
-  --palette-color-63: #95676e;
+  --palette-color-63: #81505b;
   --palette-color-64: #f4e3e6;
   --palette-color-65: #e8cfd4;
   --palette-color-66: #51121a;
@@ -1003,13 +1003,13 @@
   --palette-color-80: rgb(225 34 59 / 9%);
   --palette-color-81: rgb(167 201 87 / 3%);
   --palette-color-82: #fef9fa;
-  --palette-color-83: rgb(255 246 245 / 76%);
+  --palette-color-83: rgb(255 248 246 / 85%);
   --palette-color-84: rgb(107 0 19 / 25%);
   --palette-color-85: rgb(64 19 26 / 13%);
   --palette-color-86: #48262b;
   --palette-color-87: #690d21;
   --palette-color-88: rgb(107 0 19 / 9%);
-  --palette-color-89: rgb(225 34 59 / 10%);
+  --palette-color-89: rgb(225 34 59 / 7%);
   --palette-color-90: rgb(255 246 245 / 18%);
   --palette-color-91: rgb(215 231 184 / 7%);
   --palette-color-92: rgb(167 201 87 / 18%);
@@ -1072,7 +1072,7 @@
   --palette-color-30: rgba(139, 13, 13, 0.06);
   --palette-color-31: rgba(139, 13, 13,0.1);
   --palette-color-32: rgb(247 147 30 / 24%);
-  --palette-color-33: #fff8eb;
+  --palette-color-33: #fffaf1;
   --palette-color-34: rgb(139 13 13 / 22%);
   --palette-color-35: rgb(64 43 19 / 9%);
   --palette-color-36: rgba(139, 13, 13,0.3);
@@ -1080,10 +1080,10 @@
   --palette-color-38: rgba(139, 13, 13,0.5);
   --palette-color-39: rgba(139, 13, 13, 0.15);
   --palette-color-40: #3e291b;
-  --palette-color-41: #644e39;
+  --palette-color-41: #5b4434;
   --palette-color-42: #735b43;
   --palette-color-43: #f04a20;
-  --palette-color-44: #ffd43b;
+  --palette-color-44: #f5ca63;
   --palette-color-45: rgba(139, 13, 13, 0.08);
   --palette-color-46: #a02714;
   --palette-color-47: rgba(139, 13, 13, 0.12);
@@ -1098,11 +1098,11 @@
   --palette-color-56: rgb(240 74 32 / 15%);
   --palette-color-57: rgb(139 13 13 / 32%);
   --palette-color-58: #2c2217;
-  --palette-color-59: #887561;
+  --palette-color-59: #a38a70;
   --palette-color-60: #3a2d20;
   --palette-color-61: #493929;
   --palette-color-62: #291909;
-  --palette-color-63: #957f67;
+  --palette-color-63: #805e46;
   --palette-color-64: #f4ebe3;
   --palette-color-65: #e8dbcf;
   --palette-color-66: #513612;
@@ -1122,13 +1122,13 @@
   --palette-color-80: rgb(240 74 32 / 9%);
   --palette-color-81: rgb(255 212 59 / 3%);
   --palette-color-82: #fefbf9;
-  --palette-color-83: rgb(255 248 235 / 76%);
+  --palette-color-83: rgb(255 250 241 / 85%);
   --palette-color-84: rgb(139 13 13 / 25%);
   --palette-color-85: rgb(64 43 19 / 13%);
   --palette-color-86: #483826;
   --palette-color-87: #76180b;
   --palette-color-88: rgb(139 13 13 / 9%);
-  --palette-color-89: rgb(240 74 32 / 10%);
+  --palette-color-89: rgb(240 74 32 / 7%);
   --palette-color-90: rgb(255 248 235 / 18%);
   --palette-color-91: rgb(247 147 30 / 7%);
   --palette-color-92: rgb(255 212 59 / 18%);
@@ -1191,7 +1191,7 @@
   --palette-color-30: rgba(62, 91, 46, 0.06);
   --palette-color-31: rgba(62, 91, 46,0.1);
   --palette-color-32: rgb(210 226 197 / 24%);
-  --palette-color-33: #e5edde;
+  --palette-color-33: #edf2e7;
   --palette-color-34: rgb(62 91 46 / 22%);
   --palette-color-35: rgb(28 63 20 / 9%);
   --palette-color-36: rgba(62, 91, 46,0.3);
@@ -1199,10 +1199,10 @@
   --palette-color-38: rgba(62, 91, 46,0.5);
   --palette-color-39: rgba(62, 91, 46, 0.15);
   --palette-color-40: #263b22;
-  --palette-color-41: #40553a;
+  --palette-color-41: #3b5035;
   --palette-color-42: #45593f;
   --palette-color-43: #5b7f49;
-  --palette-color-44: #b3cb9f;
+  --palette-color-44: #c0d5aa;
   --palette-color-45: rgba(62, 91, 46, 0.08);
   --palette-color-46: #45633a;
   --palette-color-47: rgba(62, 91, 46, 0.12);
@@ -1217,11 +1217,11 @@
   --palette-color-56: rgb(131 165 109 / 15%);
   --palette-color-57: rgb(62 91 46 / 32%);
   --palette-color-58: #1b2b18;
-  --palette-color-59: #698762;
+  --palette-color-59: #839b77;
   --palette-color-60: #253a20;
   --palette-color-61: #30482a;
   --palette-color-62: #172f15;
-  --palette-color-63: #709468;
+  --palette-color-63: #56734e;
   --palette-color-64: #e7f4e3;
   --palette-color-65: #d5e7d0;
   --palette-color-66: #1d4f14;
@@ -1241,13 +1241,13 @@
   --palette-color-80: rgb(131 165 109 / 9%);
   --palette-color-81: rgb(179 203 159 / 3%);
   --palette-color-82: #fafef9;
-  --palette-color-83: rgb(229 237 222 / 76%);
+  --palette-color-83: rgb(237 242 231 / 85%);
   --palette-color-84: rgb(62 91 46 / 25%);
   --palette-color-85: rgb(28 63 20 / 13%);
   --palette-color-86: #2d4727;
   --palette-color-87: #304a26;
   --palette-color-88: rgb(62 91 46 / 9%);
-  --palette-color-89: rgb(131 165 109 / 10%);
+  --palette-color-89: rgb(131 165 109 / 7%);
   --palette-color-90: rgb(229 237 222 / 18%);
   --palette-color-91: rgb(210 226 197 / 7%);
   --palette-color-92: rgb(179 203 159 / 18%);
@@ -4074,7 +4074,7 @@ body::before {
 }
 
 :root[data-theme="blue-bloom"] body::before {
-  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 16%, transparent);
+  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 9%, transparent);
   --ambient-key: color-mix(in srgb, var(--palette-rose) 9%, transparent);
 }
 :root[data-theme="blue-bloom"] .ai-workflow {
@@ -4092,7 +4092,7 @@ body::before {
 }
 
 :root[data-theme="rose"] body::before {
-  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 16%, transparent);
+  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 10%, transparent);
   --ambient-key: color-mix(in srgb, var(--palette-crimson) 12%, transparent);
 }
 :root[data-theme="rose"] .ai-workflow {
@@ -4101,8 +4101,8 @@ body::before {
 }
 
 :root[data-theme="autumn"] body::before {
-  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 16%, transparent);
-  --ambient-key: color-mix(in srgb, var(--palette-crimson) 12%, transparent);
+  --ambient-fill: color-mix(in srgb, var(--palette-foliage) 10%, transparent);
+  --ambient-key: color-mix(in srgb, var(--palette-crimson) 9%, transparent);
 }
 :root[data-theme="autumn"] .ai-workflow {
   --workflow-shadow: color-mix(in srgb, var(--palette-foliage-deep) 30%, transparent);
