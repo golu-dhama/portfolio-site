@@ -525,13 +525,14 @@
         type: 'Live demo'
       }))
       .filter(entry => entry.title && entry.href);
+    const normalizeSearch = value => value.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
     const entries = [...sectionLinks, ...new Map(projectLinks.map(entry => [entry.href, entry])).values()]
-      .map(entry => ({ ...entry, searchTitle: entry.title.toLowerCase(), searchHref: entry.href.toLowerCase() }));
+      .map(entry => ({ ...entry, searchTitle: normalizeSearch(entry.title), searchPath: entry.href.startsWith('#') ? '' : normalizeSearch(new URL(entry.href).pathname.split('/').filter(Boolean).at(-1) || '') }));
     let openFrom;
     let navigateTo;
 
     const render = () => {
-      const query = input.value.toLowerCase().trim();
+      const query = normalizeSearch(input.value);
       const words = query ? query.split(/\s+/) : [];
       const rank = (entry) => {
         if (entry.searchTitle === query) return 0;
@@ -539,7 +540,7 @@
         return words.every(word => entry.searchTitle.includes(word)) ? 2 : 3;
       };
       const matches = entries.filter(entry => words.every(word =>
-        entry.searchTitle.includes(word) || entry.searchHref.includes(word)));
+        entry.searchTitle.includes(word) || entry.searchPath.includes(word)));
       if (query) matches.sort((first, second) => rank(first) - rank(second));
       results.scrollTop = 0;
       results.replaceChildren(...matches.map(entry => {
