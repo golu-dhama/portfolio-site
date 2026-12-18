@@ -560,6 +560,7 @@
       (navigateTo || openFrom)?.focus({ preventScroll: true });
     });
     dialog.addEventListener('keydown', event => {
+      if (event.isComposing || event.keyCode === 229) return;
       const links = [...results.querySelectorAll('a')];
       const active = document.activeElement;
       const index = links.indexOf(active);
