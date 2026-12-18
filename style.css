@@ -2610,7 +2610,7 @@ section:hover .section-header h2::after {
 
 .cv-preview[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: .625rem;
 }
 
