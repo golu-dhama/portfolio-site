@@ -169,7 +169,7 @@
               <dd>The email field and button stack on phones. On wider screens the form sits beside the host artwork.</dd>
             </div>
             <div>
-              <dt>Email validation</dt>
+              <dt id="pod-email-validation" tabindex="-1">Email validation</dt>
               <dd>Invalid addresses show an inline error linked to the email field, and the field is marked invalid.</dd>
             </div>
             <div>
@@ -212,7 +212,7 @@
         </div>
         <details class="project-notes">
           <summary>Compare rating states</summary>
-          <div class="project-state-grid">
+          <div class="project-state-grid" id="rating-states" tabindex="-1">
             <figure>
               <img src="rating-preview-selected.webp" width="780" height="720" alt="The fourth rating button highlighted before submission" loading="lazy" decoding="async">
               <figcaption>Rating selected</figcaption>
@@ -528,8 +528,8 @@
           </li>
         </ul>
         <ul class="skill-project-links" aria-label="Frontend project examples">
-          <li><a href="#featured-project">Pod email validation <span aria-hidden="true">↗</span></a></li>
-          <li><a href="#rating-case-study">Rating interaction <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#pod-email-validation">Pod email validation <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#rating-states">Rating interaction <span aria-hidden="true">↗</span></a></li>
         </ul>
       </div>
       <div class="skill-group">
@@ -641,6 +641,23 @@
 </p>
 
   </footer>
+<script>
+  (() => {
+    const proofIds = new Set(['pod-email-validation', 'rating-states']);
+    const revealProof = hash => {
+      const id = hash.slice(1);
+      if (proofIds.has(id)) document.getElementById(id).closest('details').open = true;
+    };
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      const link = event.target.closest('.skill-project-links a');
+      if (link) revealProof(link.hash);
+    });
+    window.addEventListener('hashchange', () => revealProof(location.hash));
+    revealProof(location.hash);
+  })();
+</script>
 <script defer src="logic.min.js?v=4dd557bae88b"></script>
 </body>
 </html>
