@@ -2078,6 +2078,32 @@ section:hover .section-header h2::after {
   background: linear-gradient(155deg, var(--glass-hover), var(--glass-bg));
 }
 .skill-group h3 { margin-block-end: 14px; }
+.skill-groups { align-items: start; }
+.skill-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .875rem;
+  margin-block-start: .875rem;
+  padding-block-start: .375rem;
+  border-block-start: 1px solid var(--glass-border);
+  list-style: none;
+}
+.skill-project-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 44px;
+  color: var(--action-focus);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.skill-project-links a:focus-visible {
+  outline: 2px solid var(--action-focus);
+  outline-offset: 2px;
+  border-radius: .25rem;
+}
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
