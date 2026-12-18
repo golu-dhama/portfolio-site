@@ -79,6 +79,7 @@
     let settledAnchor = null;
     let resizeAnchor = null;
     let resizeTimer;
+    let clickedHash;
     const clearResizeAnchor = () => {
       clearTimeout(resizeTimer);
       resizeAnchor = null;
@@ -108,15 +109,14 @@
       clearResizeAnchor();
       const target = document.getElementById(hash.slice(1));
       const next = sections.find(({ section }) => section.contains(target));
-      const interrupted = fromHistory && destination && next && next !== destination;
       if (next !== destination) navigationMoved = false;
       destination = next;
       // A native smooth scroll can start after the hash changes.
       waitForScroll(1500);
       if (destination) setActive(destination);
       else schedule();
-      // History can restore a halfway scroll position when a fragment scroll is interrupted.
-      if (interrupted) target.scrollIntoView({ block: 'start' });
+      // A history entry can contain a scroll position saved before its section was reached.
+      if (fromHistory && next) target.scrollIntoView({ block: 'start' });
     };
     const update = () => {
       frame = 0;
@@ -151,9 +151,14 @@
       const link = event.target.closest('a[href^="#"]');
       if (!link?.hash || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      clickedHash = link.hash === location.hash ? undefined : link.hash;
       followAnchor(link.hash);
     });
-    window.addEventListener('hashchange', () => followAnchor(location.hash, true));
+    window.addEventListener('hashchange', () => {
+      const fromHistory = location.hash !== clickedHash;
+      clickedHash = undefined;
+      followAnchor(location.hash, fromHistory);
+    });
     window.addEventListener('scroll', () => {
       navigationMoved = Boolean(destination);
       waitForScroll();

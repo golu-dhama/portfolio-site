@@ -3843,7 +3843,7 @@ body::before {
 }
 @media (max-width: 900px) {
   .nav-lens { border-radius: 14px; }
-  .main-nav:not(.show) .nav-lens.is-positioned { transition: none; }
+  .main-nav .nav-lens.is-positioned { transition: none; }
   .nav-lens-ready .nav-list a { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
