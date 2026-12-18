@@ -96,15 +96,18 @@
         else link.removeAttribute('aria-current');
       }
     };
-    const followAnchor = (hash) => {
+    const followAnchor = (hash, fromHistory = false) => {
       const target = document.getElementById(hash.slice(1));
       const next = sections.find(({ section }) => section.contains(target));
+      const interrupted = fromHistory && destination && next && next !== destination;
       if (next !== destination) navigationMoved = false;
       destination = next;
       // A native smooth scroll can start after the hash changes.
       waitForScroll(1500);
       if (destination) setActive(destination);
       else schedule();
+      // History can restore a halfway scroll position when a fragment scroll is interrupted.
+      if (interrupted) target.scrollIntoView({ block: 'start' });
     };
     const update = () => {
       frame = 0;
@@ -132,7 +135,7 @@
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       followAnchor(link.hash);
     });
-    window.addEventListener('hashchange', () => followAnchor(location.hash));
+    window.addEventListener('hashchange', () => followAnchor(location.hash, true));
     window.addEventListener('scroll', () => {
       navigationMoved = Boolean(destination);
       waitForScroll();
