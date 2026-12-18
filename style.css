@@ -2886,6 +2886,22 @@ section:hover .section-header h2::after {
   color: var(--text-secondary);
   font-size: clamp(12px, 3.5vw, 14px);
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  letter-spacing: normal;
+}
+.footer-links .action-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+}
 /* ---------- COPYRIGHT  ---------- */
 .copyright {
   position: relative;
