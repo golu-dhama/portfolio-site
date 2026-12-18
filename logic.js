@@ -448,6 +448,21 @@
       if (count.textContent !== message) count.textContent = message;
     };
 
+    const archive = search.closest('.projects-disclosure');
+    const savedQuery = history.state?.projectArchiveQuery;
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward' &&
+        typeof savedQuery === 'string') {
+      archive.open = true;
+      search.value = savedQuery;
+    }
+
+    archive.querySelector('#project-results').addEventListener('click', event => {
+      const link = event.target.closest('a[href^="https://"]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+          event.metaKey || event.shiftKey || event.altKey) return;
+      history.replaceState({ ...history.state, projectArchiveQuery: search.value }, '');
+    });
+
     search.closest('.projects-search').hidden = false;
     search.addEventListener('input', filterProjects);
     clear.addEventListener('click', () => {
