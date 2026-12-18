@@ -5,17 +5,6 @@
 (function() {
   "use strict";
 
-  // ---------- UTILITIES ----------
-  const throttle = (func, limit) => {
-    let inThrottle;
-    return function(...args) {
-      if (!inThrottle) {
-        func.apply(this, args);
-        inThrottle = setTimeout(() => inThrottle = false, limit);
-      }
-    };
-  };
-
   // ---------- THEME MANAGER ----------
   const initTheme = () => {
     const picker = document.querySelector('.theme-picker');
@@ -393,46 +382,6 @@
     mobileLayout.addEventListener('change', () => setMenu(false));
   };
 
-  // ---------- CARD LIGHT FOLLOW ----------
-  const initCardLight = () => {
-  const cards = document.querySelectorAll('.blog-card');
-
-  cards.forEach(card => {
-    const handleMouseMove = throttle((e) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--x', e.clientX - rect.left + 'px');
-      card.style.setProperty('--y', e.clientY - rect.top + 'px');
-    }, 16);
-
-    card.addEventListener('mousemove', handleMouseMove);
-
-    card.addEventListener('mouseleave', () => {
-      card.style.setProperty('--x', '50%');
-      card.style.setProperty('--y', '50%');
-    });
-  });
-};
-
-
-  // ---------- TYPING EFFECT ----------
-  const initTypingEffect = () => {
-    const el = document.querySelector('.typing-text');
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const fullText = el.textContent.trim();
-    el.textContent = "";
-    let index = 0;
-    const typeNext = () => {
-      if (index < fullText.length) {
-        el.textContent += fullText[index];
-        index++;
-        setTimeout(typeNext, 60);
-      } else {
-        el.classList.add('typing-complete');
-      }
-    };
-    setTimeout(typeNext, 400);
-  };
-
   // ---------- PROJECT DISCLOSURE ----------
   const initProjectDisclosure = () => {
     const disclosure = document.querySelector('.projects-disclosure');
@@ -519,15 +468,20 @@
     const sectionLinks = [...document.querySelectorAll('.nav-list a')]
       .map(link => ({ title: link.textContent.trim(), href: link.hash, type: 'Section' }));
     const projectLinks = [...document.querySelectorAll('.project-card')]
-      .map(card => ({
-        title: card.querySelector('h3')?.textContent.trim(),
-        href: card.querySelector('a.project-link-demo, a.action-primary')?.href,
-        type: 'Live demo'
-      }))
+      .map(card => {
+        const link = card.querySelector('a.project-link-demo, a.action-primary');
+        const href = link?.getAttribute('href');
+        return {
+          title: card.querySelector('h3')?.textContent.trim(),
+          href: href?.startsWith('#') ? href : link?.href,
+          type: href?.startsWith('#') ? 'Case study' : 'Live demo',
+          source: href?.startsWith('#') ? card.querySelector('.project-link-code')?.href : undefined
+        };
+      })
       .filter(entry => entry.title && entry.href);
     const normalizeSearch = value => value.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
     const entries = [...sectionLinks, ...new Map(projectLinks.map(entry => [entry.href, entry])).values()]
-      .map(entry => ({ ...entry, searchTitle: normalizeSearch(entry.title), searchPath: entry.href.startsWith('#') ? '' : normalizeSearch(new URL(entry.href).pathname.split('/').filter(Boolean).at(-1) || '') }));
+      .map(entry => ({ ...entry, searchTitle: normalizeSearch(entry.title), searchPath: entry.href.startsWith('#') && !entry.source ? '' : normalizeSearch(new URL(entry.source || entry.href).pathname.split('/').filter(Boolean).at(-1) || '') }));
     let openFrom;
     let navigateTo;
 
@@ -864,8 +818,6 @@
     initMobileHeader();
     initNavLens();
     initMobileMenu();
-    initCardLight();
-    initTypingEffect();
     initProjectDisclosure();
     initProjectSearch();
     initPortfolioSearch();

@@ -2874,18 +2874,6 @@ section:hover .section-header h2::after {
   width: var(--container-width);
   margin: 0 auto 20px;
 }
-.footer-about h3 {
-  background: var(--gradient-main);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 5px;
-  font-size: clamp(16px, 4.5vw, 20px);
-}
-.footer-about p {
-  color: var(--text-secondary);
-  font-size: clamp(12px, 3.5vw, 14px);
-}
 .footer-links {
   display: flex;
   flex-wrap: wrap;
