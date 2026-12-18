@@ -3315,28 +3315,28 @@ body { padding-top: 120px !important; }
   color: var(--text-secondary);
   line-height: 1.55;
 }
-.sidebar-study-grid {
+.project-state-grid {
   display: grid;
   gap: .75rem;
 }
-.sidebar-study-grid figure { min-width: 0; }
-.sidebar-study-grid img {
+.project-state-grid figure { min-width: 0; }
+.project-state-grid img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: .625rem;
 }
-.sidebar-study-grid figcaption {
+.project-state-grid figcaption {
   margin-block-start: .375rem;
   color: var(--text-primary);
   font-size: .875rem;
   font-weight: 650;
 }
-.sidebar-study > p {
+.project-notes > p {
   margin-block: .75rem 0;
 }
 @media (min-width: 1021px) {
-  .sidebar-study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (width > 640px) {
   .selected-work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
