@@ -75,6 +75,14 @@
     let destination;
     let settleTimer;
     let navigationMoved = false;
+    let viewportWidth = window.innerWidth;
+    let settledAnchor = null;
+    let resizeAnchor = null;
+    let resizeTimer;
+    const clearResizeAnchor = () => {
+      clearTimeout(resizeTimer);
+      resizeAnchor = null;
+    };
     const settle = () => {
       clearTimeout(settleTimer);
       destination = undefined;
@@ -97,6 +105,7 @@
       }
     };
     const followAnchor = (hash, fromHistory = false) => {
+      clearResizeAnchor();
       const target = document.getElementById(hash.slice(1));
       const next = sections.find(({ section }) => section.contains(target));
       const interrupted = fromHistory && destination && next && next !== destination;
@@ -124,7 +133,16 @@
       const root = document.documentElement;
       if (window.scrollY > 0 && root.scrollHeight - (window.scrollY + viewport) <= 2 &&
         last.heading.getBoundingClientRect().top < viewport) next = last;
-      setActive(destination || next);
+      setActive(sections.find(({ section }) => section.contains(resizeAnchor)) || destination || next);
+      if (resizeAnchor || viewportWidth !== window.innerWidth) return;
+      const fragment = document.getElementById(location.hash.slice(1));
+      settledAnchor = null;
+      if (!fragment || !active.section.contains(fragment)) return;
+      const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const margin = parseFloat(getComputedStyle(fragment).scrollMarginTop) || 0;
+      const top = window.scrollY + fragment.getBoundingClientRect().top - padding - margin;
+      const position = Math.max(0, Math.min(top, root.scrollHeight - viewport));
+      if (Math.abs(window.scrollY - position) <= 24) settledAnchor = fragment;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -145,15 +163,37 @@
       if (navigationMoved) settle();
     });
     for (const type of ['wheel', 'touchmove']) {
-      window.addEventListener(type, () => { if (destination) settle(); }, { passive: true });
+      window.addEventListener(type, () => {
+        clearResizeAnchor();
+        if (destination) settle();
+      }, { passive: true });
     }
     const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
     window.addEventListener('keydown', event => {
-      if (!destination || event.defaultPrevented || !scrollKeys.has(event.key) ||
+      if (event.defaultPrevented || !scrollKeys.has(event.key) ||
           event.target.closest?.('input, textarea, select, button, [contenteditable], dialog')) return;
-      settle();
+      clearResizeAnchor();
+      if (destination) settle();
     });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', () => {
+      if (viewportWidth !== window.innerWidth) {
+        viewportWidth = window.innerWidth;
+        const fragment = document.getElementById(location.hash.slice(1));
+        if (fragment && (fragment === resizeAnchor || fragment === settledAnchor ||
+            destination?.section.contains(fragment))) {
+          resizeAnchor = fragment;
+          fragment.scrollIntoView({ block: 'start', behavior: 'instant' });
+          clearTimeout(resizeTimer);
+          // Responsive images and browser scroll anchoring can finish after the resize event.
+          resizeTimer = setTimeout(() => {
+            resizeAnchor = null;
+            fragment.scrollIntoView({ block: 'start', behavior: 'instant' });
+            schedule();
+          }, 150);
+        }
+      }
+      schedule();
+    });
     window.addEventListener('pageshow', schedule);
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(schedule);
@@ -254,13 +294,24 @@
     finePointer.addEventListener('change', returnToCurrent);
     desktop.addEventListener('change', returnToCurrent);
     window.addEventListener('hashchange', schedule);
-    window.addEventListener('resize', schedule, { passive: true });
+    let layoutFrame = 0;
+    const alignToLayout = () => {
+      // Coordinates from the old layout should not animate into the new one.
+      lens.classList.remove('is-positioned');
+      cancelAnimationFrame(frame);
+      render();
+      cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(() => {
+        layoutFrame = requestAnimationFrame(() => lens.classList.add('is-positioned'));
+      });
+    };
+    window.addEventListener('resize', alignToLayout, { passive: true });
 
     // Follow the existing section observer without introducing another scroll handler.
     new MutationObserver(schedule).observe(list, {
       subtree: true, attributes: true, attributeFilter: ['class']
     });
-    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(list);
+    if ('ResizeObserver' in window) new ResizeObserver(alignToLayout).observe(list);
     document.fonts?.ready.then(schedule);
     schedule();
   };
