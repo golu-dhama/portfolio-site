@@ -86,6 +86,16 @@
       clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, delay);
     };
+    const setActive = next => {
+      if (next === active) return;
+      active = next;
+      for (const { link } of sections) {
+        const isActive = link === active.link;
+        link.classList.toggle('active', isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
     const followAnchor = (hash) => {
       const target = document.getElementById(hash.slice(1));
       const next = sections.find(({ section }) => section.contains(target));
@@ -93,7 +103,8 @@
       destination = next;
       // A native smooth scroll can start after the hash changes.
       waitForScroll(1500);
-      schedule();
+      if (destination) setActive(destination);
+      else schedule();
     };
     const update = () => {
       frame = 0;
@@ -110,15 +121,7 @@
       const root = document.documentElement;
       if (window.scrollY > 0 && root.scrollHeight - (window.scrollY + viewport) <= 2 &&
         last.heading.getBoundingClientRect().top < viewport) next = last;
-      next = destination || next;
-      if (next === active) return;
-      active = next;
-      for (const { link } of sections) {
-        const isActive = link === active.link;
-        link.classList.toggle('active', isActive);
-        if (isActive) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
+      setActive(destination || next);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -225,7 +228,9 @@
         }, 75);
       }
     }, { passive: true });
-    list.addEventListener('focusin', () => {
+    list.addEventListener('focusin', event => {
+      // Pointer focus arrives before click. Keep the hover preview through that handoff.
+      if (!event.target.matches(':focus-visible')) return;
       clearHover();
       focusPreview = true;
       schedule();
