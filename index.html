@@ -561,11 +561,11 @@
         <form id="private-cv-form">
           <div>
             <label for="private-cv-name">Name</label>
-            <input id="private-cv-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+            <input id="private-cv-name" name="name" type="text" autocomplete="name" maxlength="100" pattern=".*\S.*" title="Enter a name with at least one non-space character." required>
           </div>
           <div>
             <label for="private-cv-email">Work email</label>
-            <input id="private-cv-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <input id="private-cv-email" name="email" type="email" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+" title="Enter an email address with a full domain, such as you@example.com." required>
           </div>
           <button type="submit" class="contact-action action-control action-primary" id="private-cv-request">Request CV access</button>
         </form>
