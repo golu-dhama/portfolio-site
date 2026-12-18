@@ -749,7 +749,7 @@
           if (focusedFileAction) check.focus({ preventScroll: true });
         }
       } catch {
-        if (activeToken === token) setStatus('Could not check approval', 'Use Check approval to try again.');
+        if (activeToken === token && !check.hidden) setStatus('Could not check approval', 'Use Check approval to try again.');
       } finally {
         if (checkingToken === activeToken) checkingToken = null;
       }
